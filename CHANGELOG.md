@@ -41,6 +41,10 @@ git tags.
 
 ### Fixed
 
+- On macOS, an image copied to the clipboard now pastes into browsers and
+  Electron applications, which reported that they could not process it. Java
+  labels uncompressed TIFF data as PNG and JPEG there; real PNG and JPEG data
+  are now supplied. (Word and PowerPoint, which read the TIFF, already worked.)
 - A canvas in a scroll pane no longer paints outside the visible area.
   `BaseContainer.clipBounds` now narrows the current clip instead of replacing
   it.

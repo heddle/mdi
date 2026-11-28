@@ -1,17 +1,24 @@
 package edu.cnu.mdi.util;
 
 import java.awt.Component;
-import java.awt.Image;
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.FlavorMap;
+import java.awt.datatransfer.SystemFlavorMap;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -60,6 +67,10 @@ public final class TakePicture {
 	private static final String OPTION_SAVE = "Save to File...";
 	private static final String OPTION_CLIPBOARD = "Copy to Clipboard";
 	private static final String OPTION_CANCEL = "Cancel";
+
+	// Encoded forms offered on macOS; see TransferableImage.
+	static final DataFlavor PNG_FLAVOR = new DataFlavor("image/png;class=java.io.InputStream", "PNG image");
+	static final DataFlavor JPEG_FLAVOR = new DataFlavor("image/jpeg;class=java.io.InputStream", "JPEG image");
 
 	/** The last choices, offered again for the rest of the session. */
 	private static boolean lastEntireView;
@@ -177,12 +188,25 @@ public final class TakePicture {
 	// What programs assume for a picture that records no resolution, which is how
 	// a picture at screen size is saved. Not the monitor's own figure.
 	private static int assumedDpi() {
-		return System.getProperty("os.name", "").startsWith("Mac") ? 72 : 96;
+		return isMac() ? 72 : 96;
 	}
 
-	private static void copyToClipboard(BufferedImage image) {
+	private static void copyToClipboard(BufferedImage image) throws IOException {
+		boolean mac = isMac();
+		if (mac) {
+			FlavorMap map = SystemFlavorMap.getDefaultFlavorMap();
+			if (map instanceof SystemFlavorMap system) {
+				// Only the outgoing direction: how this application reads is unchanged.
+				system.addUnencodedNativeForFlavor(PNG_FLAVOR, "PNG");
+				system.addUnencodedNativeForFlavor(JPEG_FLAVOR, "JFIF");
+			}
+		}
 		Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
-		clipboard.setContents(new TransferableImage(image), null);
+		clipboard.setContents(new TransferableImage(image, mac), null);
+	}
+
+	private static boolean isMac() {
+		return System.getProperty("os.name", "").startsWith("Mac");
 	}
 
 	/**
@@ -220,36 +244,58 @@ public final class TakePicture {
 	}
 
 	/**
-	 * Minimal {@link Transferable} wrapping a single {@link Image} as
-	 * {@link DataFlavor#imageFlavor} — the standard, platform-independent way to place an
-	 * image on the AWT clipboard.
+	 * An image on the clipboard.
+	 *
+	 * <p>On macOS, Java's own image transfer puts uncompressed TIFF data under
+	 * the PNG and JPEG types as well as the TIFF one. Programs that read TIFF
+	 * (Word, PowerPoint) paste it; programs that trust the PNG label, such as
+	 * browsers and Electron applications, cannot decode it. So there the real
+	 * PNG and JPEG bytes are offered too, listed first so that they take those
+	 * two types.</p>
 	 */
-	private static final class TransferableImage implements Transferable {
+	static final class TransferableImage implements Transferable {
 
-		private static final DataFlavor[] FLAVORS = { DataFlavor.imageFlavor };
+		private final BufferedImage image;
+		private final Map<DataFlavor, byte[]> encoded = new LinkedHashMap<>();
 
-		private final Image image;
-
-		TransferableImage(Image image) {
+		TransferableImage(BufferedImage image, boolean mac) throws IOException {
 			this.image = image;
+			if (mac) {
+				encoded.put(PNG_FLAVOR, encode(image, "png"));
+				encoded.put(JPEG_FLAVOR, encode(image, "jpeg"));
+			}
+		}
+
+		private static byte[] encode(BufferedImage image, String format) throws IOException {
+			ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+			if (!ImageIO.write(image, format, bytes)) {
+				throw new IOException("Cannot encode the image as " + format);
+			}
+			return bytes.toByteArray();
 		}
 
 		@Override
 		public DataFlavor[] getTransferDataFlavors() {
-			return FLAVORS.clone();
+			List<DataFlavor> flavors = new ArrayList<>(encoded.keySet());
+			flavors.add(DataFlavor.imageFlavor);
+			return flavors.toArray(DataFlavor[]::new);
 		}
 
 		@Override
 		public boolean isDataFlavorSupported(DataFlavor flavor) {
-			return DataFlavor.imageFlavor.equals(flavor);
+			return DataFlavor.imageFlavor.equals(flavor) || encoded.containsKey(flavor);
 		}
 
 		@Override
 		public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException, IOException {
-			if (!DataFlavor.imageFlavor.equals(flavor)) {
+			if (DataFlavor.imageFlavor.equals(flavor)) {
+				return image;
+			}
+			byte[] bytes = encoded.get(flavor);
+			if (bytes == null) {
 				throw new UnsupportedFlavorException(flavor);
 			}
-			return image;
+			return new ByteArrayInputStream(bytes);
 		}
 	}
 
