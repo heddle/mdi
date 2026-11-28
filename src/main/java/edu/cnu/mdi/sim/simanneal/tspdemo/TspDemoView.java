@@ -2,12 +2,16 @@ package edu.cnu.mdi.sim.simanneal.tspdemo;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.RenderingHints;
 import java.util.Random;
 
+import javax.swing.JViewport;
+
 import edu.cnu.mdi.container.IContainer;
+import edu.cnu.mdi.feedback.FeedbackPane;
 import edu.cnu.mdi.graphics.drawable.DrawableAdapter;
 import edu.cnu.mdi.sim.SimulationEngine;
 import edu.cnu.mdi.sim.SimulationEngineConfig;
@@ -21,6 +25,7 @@ import edu.cnu.mdi.sim.simanneal.SimulatedAnnealingSimulation;
 import edu.cnu.mdi.sim.simanneal.TemperatureHeuristic;
 import edu.cnu.mdi.sim.simanneal.heuristics.EnergyDistributionHeuristic;
 import edu.cnu.mdi.sim.ui.SimulationView;
+import edu.cnu.mdi.splot.plot.PlotPanel;
 import edu.cnu.mdi.view.AbstractViewInfo;
 
 /**
@@ -103,6 +108,9 @@ public class TspDemoView extends SimulationView implements ITspDemoResettable, I
 
     /** Default river crossing penalty (positive = penalty, negative = bonus). */
     public static final float DEFAULT_RIVER_PENALTY = 0.35f;
+
+    /** Lines of feedback shown under the plot. */
+    private static final int FEEDBACK_LINES = 6;
 
     /**
      * Thread-local used to pass the newly created {@link TspModel} across the
@@ -247,7 +255,17 @@ public class TspDemoView extends SimulationView implements ITspDemoResettable, I
         EvsTPlotPanel panel =
                 new EvsTPlotPanel("Traveling Salesperson Problem", "temperature", "energy");
         panel.getPlotCanvas().getParameters().setReverseXaxis(true);
+        showMoreFeedback(panel.getPlotPanel());
         return panel;
+    }
+
+    // More than the usual three lines of feedback. The plot gets what is left.
+    private static void showMoreFeedback(PlotPanel plot) {
+        FeedbackPane feedback = plot.getFeedbackPane();
+        JViewport viewport = feedback.getViewport();
+        int lineHeight = feedback.getFontMetrics(feedback.getFont()).getHeight() + 2;
+        viewport.setPreferredSize(new Dimension(viewport.getPreferredSize().width,
+                FEEDBACK_LINES * lineHeight + 4));
     }
 
     /**

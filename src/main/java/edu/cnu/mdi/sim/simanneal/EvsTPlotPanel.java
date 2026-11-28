@@ -138,7 +138,7 @@ public class EvsTPlotPanel extends AReadyPlotPanel {
 
 	@Override
 	public void setParameters() {
-		Color acceptedColor = new Color(128, 128, 128, 10);
+		Color acceptedColor = new Color(96, 96, 96, 45);
 		Color bestColor = X11Colors.getX11Color("red", 128);
 
 		PlotData plotData = canvas.getPlotData();
