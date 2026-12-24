@@ -959,10 +959,8 @@ public class BaseView extends JInternalFrame
     public void viewInfo() {
         AbstractViewInfo info = getViewInfo();
         if (info != null) {
-            if (infoDialog != null && infoDialog.isShowing()) {
-                infoDialog.toFront();
-                return;
-            }
+            // The views in a window share one dialog, so even if it is showing it
+            // may hold another view's information. The helper sorts that out.
             infoDialog = InfoDialogHelper.showInfoDialog(this, info);
         } else {
             JOptionPane.showMessageDialog(this,

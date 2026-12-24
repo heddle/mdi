@@ -53,6 +53,9 @@ git tags.
 - Saving an image over a larger file no longer leaves the end of the old file
   behind.
 - A failure to save an image is reported, not only logged.
+- A view's info button always shows that view's information. The views in a
+  window share one dialog, and after it had shown another view's information,
+  going back to the first view only brought the dialog forward.
 
 ## [1.2.5] - 2026-11-25
 
