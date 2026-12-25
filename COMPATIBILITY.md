@@ -98,3 +98,4 @@ changelog. Remove the exclusion after the release.
 
 Once the release is published on Maven Central, set `api.baseline.version` to
 it. Doing so earlier makes CI fail, because the baseline cannot be downloaded.
+`scripts/release.sh finish` does this.
