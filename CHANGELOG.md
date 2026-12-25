@@ -13,6 +13,8 @@ git tags.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-25
+
 ### Added
 
 - **Save Image…** in every view's popup menu. It saves a PNG file or copies to
