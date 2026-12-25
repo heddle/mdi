@@ -18,7 +18,7 @@
 
 	<groupId>io.github.heddle</groupId>
 	<artifactId>mdi</artifactId>
-	<version>1.3.0</version>
+	<version>1.3.1-SNAPSHOT</version>
 	<packaging>jar</packaging>
 
 	<name>MDI Scientific Visualization Framework</name>
@@ -69,7 +69,7 @@
 		<!-- The last released version; the build fails if the public API stops
 		     being compatible with it. Update after each release. See
 		     COMPATIBILITY.md. -->
-		<api.baseline.version>1.2.5</api.baseline.version>
+		<api.baseline.version>1.3.0</api.baseline.version>
 		<japicmp.plugin.version>0.27.0</japicmp.plugin.version>
 	</properties>
 
