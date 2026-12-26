@@ -13,6 +13,8 @@ git tags.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 
 - A plot's legend finds its own place. It goes in the corner where it hides
