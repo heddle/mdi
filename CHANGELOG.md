@@ -13,6 +13,8 @@ git tags.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-26
+
 ### Added
 
 - `PlotCanvas.placeBoxesAfresh()` chooses the automatic places of the legend and
