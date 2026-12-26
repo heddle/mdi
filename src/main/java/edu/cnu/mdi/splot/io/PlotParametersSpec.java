@@ -2,7 +2,7 @@ package edu.cnu.mdi.splot.io;
 
 import java.util.EnumSet;
 
-import edu.cnu.mdi.splot.plot.LegendPlacement;
+import edu.cnu.mdi.splot.plot.BoxPlacement;
 import edu.cnu.mdi.splot.plot.LimitsMethod;
 import edu.cnu.mdi.splot.plot.PlotParameters;
 import edu.cnu.mdi.splot.plot.RenderHint;
@@ -58,10 +58,12 @@ public final class PlotParametersSpec {
     public boolean legendBorder;
     public int legendLineLength;
     /** Null in files saved before this was added, which means automatic. */
-    public LegendPlacement legendPlacement;
+    public BoxPlacement legendPlacement;
 
     // Extra strings
     public boolean drawExtra;
     public boolean extraBorder;
     public String[] extraStrings;
+    /** Null in files saved before this was added, which means automatic. */
+    public BoxPlacement extraPlacement;
 }

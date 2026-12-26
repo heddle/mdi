@@ -16,18 +16,22 @@ git tags.
 ### Added
 
 - A plot's legend finds its own place. It goes in the corner where it hides
-  least of the data, or in the middle of a side if every corner is busy, and
-  keeps clear of the extra text. With live data it moves only when another place
-  is clearly better. Once the user drags it, it stays there.
-- `PlotParameters.setLegendPlacement(LegendPlacement)` puts it in a corner of
-  your choice instead. The choice is also in the plot preferences, and is saved
-  with the plot.
+  least of the data, or in the middle of a side if every corner is busy. With
+  live data it moves only when another place is clearly better. Once the user
+  drags it, it stays there.
+- The extra text finds its own place in the same way. The legend has the first
+  choice, and the extra text keeps clear of it.
+- `PlotParameters.setLegendPlacement(BoxPlacement)` and `setExtraPlacement`
+  put them in a corner of your choice instead. The choices are also in the plot
+  preferences, and are saved with the plot.
 
 ### Changed
 
 - Legends used to start at the top left of the canvas, over the y axis. Every
   plot that shows one will look different.
-- A legend stays inside the plot area when it is dragged or the window shrinks.
+- The extra text used to start at the top right, partly above the plot area.
+- Both stay inside the plot area when they are dragged or the window shrinks,
+  and the legend is drawn over the extra text if they meet.
 
 ## [1.3.0] - 2026-12-25
 

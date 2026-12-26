@@ -23,8 +23,11 @@ import edu.cnu.mdi.splot.pdata.HistoData;
 import edu.cnu.mdi.splot.pdata.PlotData;
 import edu.cnu.mdi.splot.pdata.PlotDataType;
 
-/** Checks that the legend goes where it hides least, and stays where it is dragged. */
-class LegendPlacementTest {
+/**
+ * Checks that the legend and the extra text go where they hide least, and stay where
+ * they are dragged.
+ */
+class BoxPlacementTest {
 
 	private interface Check {
 		void run() throws Exception;
@@ -52,6 +55,7 @@ class LegendPlacementTest {
 		PlotCanvas canvas = new PlotCanvas(data, "Test", "x", "y");
 		canvas.getParameters().setXRange(0, 1).setYRange(0, 1);
 		canvas.getLegend().getPlacer().setShortestWait(0);
+		canvas.getExtra().getPlacer().setShortestWait(0);
 		canvas.setSize(600, 400);
 		canvas.setWorldSystem();
 		return canvas;
@@ -84,17 +88,17 @@ class LegendPlacementTest {
 		canvas.paintComponent(g2);
 		g2.dispose();
 		Legend legend = canvas.getLegend();
-		assertTrue(canvas.getActiveBounds().contains(legend), "in the frame: " + legend);
+		assertTrue(!canvas.getParameters().isLegendDrawn() || canvas.getActiveBounds().contains(legend), "in the frame: " + legend);
 		return new Rectangle(legend.x, legend.y, legend.width, legend.height);
 	}
 
 	/** Which corner of the plot a box is in, such as "top left". */
 	private static String where(PlotCanvas canvas, Rectangle box) {
 		Rectangle frame = canvas.getActiveBounds();
-		String up = Math.abs(box.y - frame.y - LegendPlacer.GAP) <= 1 ? "top"
-				: Math.abs(box.getMaxY() - frame.getMaxY() + LegendPlacer.GAP) <= 1 ? "bottom" : "middle";
-		String across = Math.abs(box.x - frame.x - LegendPlacer.GAP) <= 1 ? "left"
-				: Math.abs(box.getMaxX() - frame.getMaxX() + LegendPlacer.GAP) <= 1 ? "right" : "middle";
+		String up = Math.abs(box.y - frame.y - BoxPlacer.GAP) <= 1 ? "top"
+				: Math.abs(box.getMaxY() - frame.getMaxY() + BoxPlacer.GAP) <= 1 ? "bottom" : "middle";
+		String across = Math.abs(box.x - frame.x - BoxPlacer.GAP) <= 1 ? "left"
+				: Math.abs(box.getMaxX() - frame.getMaxX() + BoxPlacer.GAP) <= 1 ? "right" : "middle";
 		return up + " " + across;
 	}
 
@@ -157,12 +161,95 @@ class LegendPlacementTest {
 		});
 	}
 
+	private static PlotCanvas withText(DoubleUnaryOperator f) throws Exception {
+		PlotCanvas canvas = curve(f);
+		canvas.getParameters().setExtraStrings("Some extra text", "on two lines");
+		return canvas;
+	}
+
+	/** Paints, and tells where the legend and the extra text are. */
+	private static String both(PlotCanvas canvas) {
+		String legend = place(canvas);
+		ExtraText extra = canvas.getExtra();
+		assertTrue(canvas.getActiveBounds().contains(extra), "in the frame: " + extra);
+		assertFalse(extra.intersects(canvas.getLegend()), "on the legend: " + extra);
+		return legend + ", " + where(canvas, extra);
+	}
+
 	@Test
-	void itKeepsClearOfTheExtraText() throws Exception {
+	void theLegendHasTheFirstChoice() throws Exception {
 		edt(() -> {
-			PlotCanvas canvas = curve(x -> 0.1);
-			canvas.getParameters().setExtraStrings("Some extra text", "in the usual corner");
+			assertEquals("top right, top left", both(withText(x -> 0.1)));
+			assertEquals("top left, bottom right", both(withText(x -> x)));
+			assertEquals("top right, bottom left", both(withText(x -> 1 - x)));
+		});
+	}
+
+	@Test
+	void ofEquallyGoodPlacesTheLegendLeavesTheBetterOneToTheText() throws Exception {
+		edt(() -> {
+			// The small legend fits in either top corner, the wide text only on the right.
+			PlotCanvas canvas = curve(x -> x > 0.27 && x < 0.3 ? 0.95 : 0.06);
+			canvas.getParameters().setLegendLineLength(20);
+			assertEquals("top right", place(canvas));
+			canvas.getParameters().setExtraStrings("A line of extra text that is much wider than the legend")
+					.setLegendPlacement(null);
+			assertEquals("top left, top right", both(canvas));
+		});
+	}
+
+	@Test
+	void theExtraTextTakesTheBestPlaceIfThereIsNoLegend() throws Exception {
+		edt(() -> {
+			PlotCanvas canvas = withText(x -> 0.1);
+			canvas.getParameters().setLegendDrawing(false);
+			paint(canvas);
+			assertEquals("top right", where(canvas, canvas.getExtra()));
+		});
+	}
+
+	@Test
+	void theExtraTextHidesDataRatherThanTheLegend() throws Exception {
+		edt(() -> {
+			// Data everywhere but in the top right corner.
+			PlotCanvas canvas = withText(x -> 0);
+			Curve curve = (Curve) canvas.getPlotData().getFirstCurve();
+			for (int i = 0; i < 100; i++) {
+				double top = i < 60 ? 1 : 0.7;
+				curve.addAll(new double[] { i / 100.0, i / 100.0 }, new double[] { 0, top });
+			}
+			// both checks that they are apart.
+			assertTrue(both(canvas).startsWith("top right, "));
+		});
+	}
+
+	@Test
+	void theExtraTextGetsOutOfTheWayOfADraggedLegend() throws Exception {
+		edt(() -> {
+			PlotCanvas canvas = withText(x -> 0.1);
+			assertEquals("top right, top left", both(canvas));
+			// It must not wait for the next look.
+			canvas.getExtra().getPlacer().setShortestWait(Long.MAX_VALUE);
+			paint(canvas);
+			Rectangle extra = canvas.getExtra();
+			Legend legend = canvas.getLegend();
+			drag(canvas, legend.x + 5, legend.y + 5, extra.x - legend.x, 0);
+			assertEquals("top left, top right", both(canvas));
+		});
+	}
+
+	@Test
+	void theLegendGivesWayToTextPutThereOnPurpose() throws Exception {
+		edt(() -> {
+			PlotCanvas canvas = withText(x -> 0.1);
+			canvas.getParameters().setExtraPlacement(BoxPlacement.TOP_RIGHT);
+			assertEquals("top left, top right", both(canvas));
+			canvas.getParameters().setExtraPlacement(null).setLegendPlacement(null);
+			assertEquals("top right, top left", both(canvas));
+			ExtraText extra = canvas.getExtra();
+			drag(canvas, extra.x + 5, extra.y + 5, canvas.getLegend().x - extra.x, 0);
 			assertEquals("top left", place(canvas));
+			assertFalse(extra.intersects(canvas.getLegend()));
 		});
 	}
 
@@ -216,7 +303,7 @@ class LegendPlacementTest {
 				public void repaint() {
 					repaints[0]++;
 					if (getLegend() != null && getWidth() > 0) {
-						LegendPlacementTest.paint(this);
+						BoxPlacementTest.paint(this);
 					}
 				}
 			};
@@ -249,7 +336,7 @@ class LegendPlacementTest {
 			canvas.setSize(300, 200);
 			paint(canvas);
 			// Setting a place takes it back.
-			canvas.getParameters().setLegendPlacement(LegendPlacement.AUTOMATIC);
+			canvas.getParameters().setLegendPlacement(BoxPlacement.AUTOMATIC);
 			assertEquals("top left", place(canvas));
 		});
 	}
@@ -258,12 +345,12 @@ class LegendPlacementTest {
 	void aChosenCornerIsUsedWhateverIsThere() throws Exception {
 		edt(() -> {
 			PlotCanvas canvas = curve(x -> x);
-			canvas.getParameters().setLegendPlacement(LegendPlacement.TOP_RIGHT);
+			canvas.getParameters().setLegendPlacement(BoxPlacement.TOP_RIGHT);
 			assertEquals("top right", place(canvas));
-			canvas.getParameters().setLegendPlacement(LegendPlacement.BOTTOM_LEFT);
+			canvas.getParameters().setLegendPlacement(BoxPlacement.BOTTOM_LEFT);
 			assertEquals("bottom left", place(canvas));
 			canvas.getParameters().setLegendPlacement(null);
-			assertEquals(LegendPlacement.AUTOMATIC, canvas.getParameters().getLegendPlacement());
+			assertEquals(BoxPlacement.AUTOMATIC, canvas.getParameters().getLegendPlacement());
 		});
 	}
 
@@ -272,18 +359,20 @@ class LegendPlacementTest {
 		PlotCanvas[] canvas = new PlotCanvas[1];
 		edt(() -> {
 			canvas[0] = curve(x -> x);
-			canvas[0].getParameters().setLegendPlacement(LegendPlacement.BOTTOM_RIGHT);
+			canvas[0].getParameters().setLegendPlacement(BoxPlacement.BOTTOM_RIGHT)
+					.setExtraPlacement(BoxPlacement.TOP_LEFT);
 		});
 		java.io.File file = java.io.File.createTempFile("legend", ".json");
 		try {
 			PlotIO.save(canvas[0], file);
-			assertEquals(LegendPlacement.BOTTOM_RIGHT, PlotIO.loadCanvas(file).getParameters().getLegendPlacement());
+			assertEquals(BoxPlacement.BOTTOM_RIGHT, PlotIO.loadCanvas(file).getParameters().getLegendPlacement());
+			assertEquals(BoxPlacement.TOP_LEFT, PlotIO.loadCanvas(file).getParameters().getExtraPlacement());
 			// A file from before there was a choice.
 			String json = java.nio.file.Files.readString(file.toPath());
 			String old = json.replaceAll("\"legendPlacement\"\\s*:\\s*\"BOTTOM_RIGHT\"\\s*,?", "");
 			assertFalse(old.equals(json));
 			java.nio.file.Files.writeString(file.toPath(), old);
-			assertEquals(LegendPlacement.AUTOMATIC, PlotIO.loadCanvas(file).getParameters().getLegendPlacement());
+			assertEquals(BoxPlacement.AUTOMATIC, PlotIO.loadCanvas(file).getParameters().getLegendPlacement());
 		} finally {
 			file.delete();
 		}

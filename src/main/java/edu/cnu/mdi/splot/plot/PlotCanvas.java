@@ -654,18 +654,38 @@ public class PlotCanvas extends JComponent implements DataChangeListener {
 
 		_plotTicks.draw((Graphics2D) g);
 
-		// The extra text comes first, so that the legend can keep clear of it.
-		boolean extraShown = _parameters.extraDrawing() && _parameters.getExtraStrings() != null
-				&& _parameters.getExtraStrings().length > 0;
-		if (extraShown) {
-			_extra.draw((Graphics2D) g);
-		}
-		if (_parameters.isLegendDrawn()) {
-			_legend.place(_dataDrawer, extraShown ? _extra : null);
-			_legend.draw((Graphics2D) g);
-		}
+		drawBoxes((Graphics2D) g);
 
 		firePropertyChange(DONEDRAWINGPROP, drawCount, ++drawCount);
+	}
+
+	/**
+	 * Draws the legend and the extra text. The legend has the first choice of place,
+	 * and the extra text keeps clear of it. If several places suit the legend equally
+	 * well, it takes the one that leaves the extra text best off. Only if the extra text was put somewhere on
+	 * purpose does an automatic legend give way.
+	 */
+	private void drawBoxes(Graphics2D g2) {
+		if (_activeBounds.width < 1 || _activeBounds.height < 1) {
+			return;
+		}
+		BoxPlacer.Ink ink = new BoxPlacer.Ink(this, _dataDrawer);
+		boolean extraShown = _parameters.extraDrawing();
+		boolean pinned = _extra.isPinned();
+		if (extraShown && pinned) {
+			extraShown = _extra.place(ink, null);
+		}
+		boolean legendShown = _parameters.isLegendDrawn() && _legend.place(ink, extraShown && pinned ? _extra : null,
+				extraShown && !pinned ? _extra.neededSize() : null);
+		if (extraShown && !pinned) {
+			extraShown = _extra.place(ink, legendShown ? _legend : null);
+		}
+		if (extraShown) {
+			_extra.draw(g2);
+		}
+		if (legendShown) {
+			_legend.draw(g2);
+		}
 	}
 
 	// -----------------------------------------------------------------------

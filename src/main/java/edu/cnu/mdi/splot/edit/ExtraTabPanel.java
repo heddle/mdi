@@ -11,7 +11,9 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
 import edu.cnu.mdi.component.CommonBorder;
+import edu.cnu.mdi.component.EnumComboBox;
 import edu.cnu.mdi.component.FontChoosePanel;
+import edu.cnu.mdi.splot.plot.BoxPlacement;
 import edu.cnu.mdi.splot.plot.PlotCanvas;
 import edu.cnu.mdi.splot.plot.PlotParameters;
 import edu.cnu.mdi.ui.colors.ColorLabel;
@@ -26,6 +28,7 @@ public class ExtraTabPanel extends JPanel {
 
 	private final JCheckBox _draw;
 	private final JCheckBox _border;
+	private final EnumComboBox<BoxPlacement> _placement;
 
 	private final FontChoosePanel _fontChooser;
 
@@ -88,6 +91,15 @@ public class ExtraTabPanel extends JPanel {
 		c.gridwidth = 2;
 		add(_border, c);
 
+		JPanel placementPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+		placementPanel.add(new javax.swing.JLabel("Extra text place  "));
+		_placement = BoxPlacement.getComboBox(_params.getExtraPlacement());
+		placementPanel.add(_placement);
+		c.gridx = 0;
+		c.gridy = row++;
+		c.gridwidth = 2;
+		add(placementPanel, c);
+
 		c.gridx = 0;
 		c.gridy = row++;
 		c.gridwidth = 2;
@@ -111,6 +123,12 @@ public class ExtraTabPanel extends JPanel {
 	public void apply() {
 		_params.setExtraDrawing(_draw.isSelected());
 		_params.setExtraBorder(_border.isSelected());
+
+		// Setting it moves the text, so text the user has dragged is left alone unless this changed.
+		BoxPlacement placement = _placement.getSelectedEnum();
+		if (placement != null && placement != _params.getExtraPlacement()) {
+			_params.setExtraPlacement(placement);
+		}
 
 		_params.setExtraFont(_fontChooser.getSelectedFont());
 		_params.setExtraBackground(_fill.getColor());

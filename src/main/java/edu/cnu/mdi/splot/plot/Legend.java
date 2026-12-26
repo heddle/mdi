@@ -1,8 +1,8 @@
 package edu.cnu.mdi.splot.plot;
 
+import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
-import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -40,7 +40,7 @@ public class Legend extends DraggableRectangle {
 	private int _numVisCurves;
 
 	// finds a good place
-	private final LegendPlacer _placer = new LegendPlacer();
+	private final BoxPlacer _placer = new BoxPlacer();
 
 	/**
 	 * Create a Legend rectangle
@@ -129,30 +129,20 @@ public class Legend extends DraggableRectangle {
 	}
 
 	/**
-	 * Move the legend to where it belongs: where the user dragged it, or else where
-	 * the plot parameters say. It is always kept inside the plot area. The canvas
-	 * does this before it draws the legend.
+	 * Move the legend to where it belongs. The canvas does this before it draws the
+	 * legend.
 	 *
-	 * @param drawer what draws the data, used to see where they are
-	 * @param avoid  something else to keep clear of, or {@code null}
+	 * @param ink   where the data are
+	 * @param avoid something else to keep clear of, or {@code null}
+	 * @param next  the size of a box to be placed after the legend, or {@code null}
+	 * @return whether there is a legend to draw
 	 */
-	void place(DataDrawer drawer, Rectangle avoid) {
-		Rectangle frame = _canvas.getActiveBounds();
-		if (frame == null || frame.width < 1 || frame.height < 1 || !measure(_canvas.getPlotData())) {
-			return;
+	boolean place(BoxPlacer.Ink ink, Rectangle avoid, Dimension next) {
+		if (!measure(_canvas.getPlotData())) {
+			return false;
 		}
-		Point p = getLocation();
-		if (!_beenMoved) {
-			p = switch (_params.getLegendPlacement()) {
-			case AUTOMATIC -> _placer.place(_canvas, drawer, width, height, avoid);
-			case TOP_LEFT -> LegendPlacer.Spot.TOP_LEFT.locate(frame, width, height);
-			case TOP_RIGHT -> LegendPlacer.Spot.TOP_RIGHT.locate(frame, width, height);
-			case BOTTOM_LEFT -> LegendPlacer.Spot.BOTTOM_LEFT.locate(frame, width, height);
-			case BOTTOM_RIGHT -> LegendPlacer.Spot.BOTTOM_RIGHT.locate(frame, width, height);
-			};
-		}
-		x = Math.max(frame.x, Math.min(frame.x + frame.width - width, p.x));
-		y = Math.max(frame.y, Math.min(frame.y + frame.height - height, p.y));
+		setLocation(_placer.place(_canvas, ink, this, _beenMoved, _params.getLegendPlacement(), avoid, next));
+		return true;
 	}
 
 	/** Forget where the user dragged the legend, and choose its place afresh. */
@@ -166,7 +156,7 @@ public class Legend extends DraggableRectangle {
 	 *
 	 * @return the placer
 	 */
-	LegendPlacer getPlacer() {
+	BoxPlacer getPlacer() {
 		return _placer;
 	}
 

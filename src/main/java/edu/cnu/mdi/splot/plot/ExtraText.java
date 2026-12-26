@@ -1,5 +1,6 @@
 package edu.cnu.mdi.splot.plot;
 
+import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -25,6 +26,9 @@ public class ExtraText extends DraggableRectangle {
 	// extra v gap
 	private final int VGAP = 2;
 
+	// finds a good place
+	private final BoxPlacer _placer = new BoxPlacer();
+
 	/**
 	 * Create a Extra Text rectangle
 	 *
@@ -43,22 +47,8 @@ public class ExtraText extends DraggableRectangle {
 	public void draw(Graphics2D g2) {
 
 		String[] extraStrings = _params.getExtraStrings();
-		if ((extraStrings == null) || (extraStrings.length < 1)) {
+		if (!measure()) {
 			return;
-		}
-
-		width = getExtraWidth();
-		height = getExtraHeight();
-
-		if ((width < 2) || (height < 2)) {
-			return;
-		}
-
-		// if never dragged, keep at upper right default location
-		if (!_beenMoved) {
-			Rectangle actRect = _canvas.getActiveBounds();
-			int right = actRect.x + actRect.width;
-			x = right - width - 10;
 		}
 
 		g2.setColor(_params.getExtraBackground());
@@ -80,6 +70,58 @@ public class ExtraText extends DraggableRectangle {
 			g2.drawRect(x, y, width, height);
 		}
 
+	}
+
+	/**
+	 * Get the size the text needs.
+	 *
+	 * @return the size, or {@code null} if there is nothing to draw
+	 */
+	Dimension neededSize() {
+		return measure() ? getSize() : null;
+	}
+
+	// Work out the size. Returns whether there is anything to draw.
+	private boolean measure() {
+		width = getExtraWidth();
+		height = getExtraHeight();
+		return width >= 2 && height >= 2;
+	}
+
+	/**
+	 * Move the text to where it belongs. The canvas does this before it draws the
+	 * text.
+	 *
+	 * @param ink   where the data are
+	 * @param avoid something else to keep clear of, or {@code null}
+	 * @return whether there is any text to draw
+	 */
+	boolean place(BoxPlacer.Ink ink, Rectangle avoid) {
+		if (!measure()) {
+			return false;
+		}
+		setLocation(_placer.place(_canvas, ink, this, _beenMoved, _params.getExtraPlacement(), avoid, null));
+		return true;
+	}
+
+	/** Whether the text was put somewhere on purpose, so that others should give way. */
+	boolean isPinned() {
+		return !_dragging && (_beenMoved || _params.getExtraPlacement() != BoxPlacement.AUTOMATIC);
+	}
+
+	/** Forget where the user dragged the text, and choose its place afresh. */
+	void resetPlace() {
+		_beenMoved = false;
+		_placer.reset();
+	}
+
+	/**
+	 * Get what chooses the automatic place.
+	 *
+	 * @return the placer
+	 */
+	BoxPlacer getPlacer() {
+		return _placer;
 	}
 
 	// get required width of the extra box

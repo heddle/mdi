@@ -70,12 +70,13 @@ public class PlotParameters {
 	private int _legendLineLength = 70;
 	private boolean _legendBorder = true;
 	private boolean _drawLegend = true;
-	private LegendPlacement _legendPlacement = LegendPlacement.AUTOMATIC;
+	private BoxPlacement _legendPlacement = BoxPlacement.AUTOMATIC;
 
 	// extra text
 	private boolean _extraBorder = true;
 	private boolean _drawExtra = true;
 	private String[] _extraStrings;
+	private BoxPlacement _extraPlacement = BoxPlacement.AUTOMATIC;
 
 	private Font _titleFont = Fonts.plainFontDelta(8);
 	private Font _axesLabelFont = Fonts.plainFontDelta(2);
@@ -803,12 +804,40 @@ public class PlotParameters {
 	}
 
 	/**
+	 * Get where the extra text is put. If the user has dragged it, it is where they
+	 * left it instead.
+	 *
+	 * @return the placement, {@link BoxPlacement#AUTOMATIC} unless it was set
+	 */
+	public BoxPlacement getExtraPlacement() {
+		return _extraPlacement;
+	}
+
+	/**
+	 * Set where the extra text is put. This also moves text that the user has dragged.
+	 * The user can still drag it afterwards. With automatic placement it keeps clear of
+	 * the legend, which has the first choice.
+	 *
+	 * @param placement the placement; {@code null} means
+	 *                  {@link BoxPlacement#AUTOMATIC}
+	 * @return this parameters instance (for chaining)
+	 */
+	public PlotParameters setExtraPlacement(BoxPlacement placement) {
+		_extraPlacement = (placement == null) ? BoxPlacement.AUTOMATIC : placement;
+		if (_canvas != null && _canvas.getExtra() != null) {
+			_canvas.getExtra().resetPlace();
+			_canvas.repaint();
+		}
+		return this;
+	}
+
+	/**
 	 * Get where the legend is put. If the user has dragged it, it is where they left
 	 * it instead.
 	 *
-	 * @return the placement, {@link LegendPlacement#AUTOMATIC} unless it was set
+	 * @return the placement, {@link BoxPlacement#AUTOMATIC} unless it was set
 	 */
-	public LegendPlacement getLegendPlacement() {
+	public BoxPlacement getLegendPlacement() {
 		return _legendPlacement;
 	}
 
@@ -817,11 +846,11 @@ public class PlotParameters {
 	 * dragged. The user can still drag it afterwards.
 	 *
 	 * @param placement the placement; {@code null} means
-	 *                  {@link LegendPlacement#AUTOMATIC}
+	 *                  {@link BoxPlacement#AUTOMATIC}
 	 * @return this parameters instance (for chaining)
 	 */
-	public PlotParameters setLegendPlacement(LegendPlacement placement) {
-		_legendPlacement = (placement == null) ? LegendPlacement.AUTOMATIC : placement;
+	public PlotParameters setLegendPlacement(BoxPlacement placement) {
+		_legendPlacement = (placement == null) ? BoxPlacement.AUTOMATIC : placement;
 		if (_canvas != null && _canvas.getLegend() != null) {
 			_canvas.getLegend().resetPlace();
 			_canvas.repaint();

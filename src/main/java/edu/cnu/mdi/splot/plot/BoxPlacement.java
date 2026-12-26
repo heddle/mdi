@@ -3,10 +3,10 @@ package edu.cnu.mdi.splot.plot;
 import edu.cnu.mdi.component.EnumComboBox;
 
 /**
- * Where a plot puts its legend. Whatever the choice, the user can drag the legend
- * somewhere else, and it then stays there.
+ * Where a plot puts its legend or its extra text. Whatever the choice, the user can
+ * drag the box somewhere else, and it then stays there.
  */
-public enum LegendPlacement {
+public enum BoxPlacement {
 
 	/** Wherever it hides least of the data, preferring the corners. */
 	AUTOMATIC("Automatic"),
@@ -25,7 +25,7 @@ public enum LegendPlacement {
 
 	private final String displayName;
 
-	LegendPlacement(String displayName) {
+	BoxPlacement(String displayName) {
 		this.displayName = displayName;
 	}
 
@@ -49,7 +49,7 @@ public enum LegendPlacement {
 	 * @param defaultChoice which value should be initially selected (nullable)
 	 * @return the combo box
 	 */
-	public static EnumComboBox<LegendPlacement> getComboBox(LegendPlacement defaultChoice) {
-		return new EnumComboBox<>(LegendPlacement.class, defaultChoice, null, LegendPlacement::getName);
+	public static EnumComboBox<BoxPlacement> getComboBox(BoxPlacement defaultChoice) {
+		return new EnumComboBox<>(BoxPlacement.class, defaultChoice, null, BoxPlacement::getName);
 	}
 }

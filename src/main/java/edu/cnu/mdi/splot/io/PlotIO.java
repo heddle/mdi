@@ -231,6 +231,7 @@ public final class PlotIO {
 		s.drawExtra = p.extraDrawing();
 		s.extraBorder = p.extraBorder();
 		s.extraStrings = p.getExtraStrings();
+		s.extraPlacement = p.getExtraPlacement();
 
 		s.logZ = p.isLogZ();
 		s.zColorMap = (p.getColorMap() == null) ? null : p.getColorMap().name();
@@ -487,6 +488,7 @@ public final class PlotIO {
 		p.setExtraDrawing(s.drawExtra);
 		p.setExtraBorder(s.extraBorder);
 		p.setExtraStrings(s.extraStrings);
+		p.setExtraPlacement(s.extraPlacement);
 
 		// Heatmap knobs
 		p.setLogZ(s.logZ);
