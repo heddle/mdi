@@ -660,6 +660,29 @@ public class PlotCanvas extends JComponent implements DataChangeListener {
 	}
 
 	/**
+	 * Chooses the automatic places of the legend and the extra text afresh at the
+	 * next repaint. Call this when the plot is about to show something else.
+	 *
+	 * <p>
+	 * Otherwise they stay where they are while they hide only a little of the data,
+	 * so that they do not jump about when the data change. For that reason do not call
+	 * this for every update of live data.
+	 * </p>
+	 *
+	 * <p>
+	 * What the user has dragged stays where it is, and so does what was put in a
+	 * corner of your choice.
+	 * </p>
+	 *
+	 * @since 1.4.1
+	 */
+	public void placeBoxesAfresh() {
+		_legend.getPlacer().reset();
+		_extra.getPlacer().reset();
+		repaint();
+	}
+
+	/**
 	 * Draws the legend and the extra text. The legend has the first choice of place,
 	 * and the extra text keeps clear of it. If several places suit the legend equally
 	 * well, it takes the one that leaves the extra text best off. Only if the extra text was put somewhere on

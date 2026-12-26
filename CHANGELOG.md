@@ -13,6 +13,12 @@ git tags.
 
 ## [Unreleased]
 
+### Added
+
+- `PlotCanvas.placeBoxesAfresh()` chooses the automatic places of the legend and
+  the extra text again. Call it when a plot is about to show something else.
+  Whatever the user has dragged stays where it is.
+
 ## [1.4.0] - 2026-12-26
 
 ### Added

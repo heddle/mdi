@@ -271,6 +271,48 @@ class BoxPlacementTest {
 	}
 
 	@Test
+	void aFreshChoiceTakesTheBestPlace() throws Exception {
+		edt(() -> {
+			PlotCanvas canvas = withText(x -> 0.1);
+			assertEquals("top right, top left", both(canvas));
+			// Just grazing the legend is not worth a move, unless this is another picture.
+			show(canvas, x -> x > 0.976 ? 0.93 : 0.1);
+			assertEquals("top right, top left", both(canvas));
+			// It must not wait for the next look.
+			canvas.getLegend().getPlacer().setShortestWait(Long.MAX_VALUE);
+			canvas.getExtra().getPlacer().setShortestWait(Long.MAX_VALUE);
+			canvas.placeBoxesAfresh();
+			assertTrue(both(canvas).startsWith("top left, "));
+		});
+	}
+
+	@Test
+	void aFreshChoiceLeavesAloneWhatWasPutSomewhere() throws Exception {
+		edt(() -> {
+			PlotCanvas canvas = withText(x -> 0.1);
+			canvas.getParameters().setExtraPlacement(BoxPlacement.BOTTOM_LEFT);
+			Rectangle before = paint(canvas);
+			drag(canvas, before.x + 5, before.y + 5, -100, 60);
+			Rectangle dragged = paint(canvas);
+			assertEquals(before.x - 100, dragged.x);
+			show(canvas, x -> x);
+			canvas.placeBoxesAfresh();
+			assertEquals(dragged, paint(canvas));
+			assertEquals("bottom left", where(canvas, canvas.getExtra()));
+
+			PlotCanvas other = withText(x -> 0.1);
+			paint(other);
+			drag(other, other.getExtra().x + 5, other.getExtra().y + 5, 120, 90);
+			paint(other);
+			Rectangle text = new Rectangle(other.getExtra());
+			show(other, x -> x);
+			other.placeBoxesAfresh();
+			paint(other);
+			assertEquals(text, new Rectangle(other.getExtra()));
+		});
+	}
+
+	@Test
 	void anEmptyPlotDoesNotFixThePlace() throws Exception {
 		edt(() -> {
 			PlotCanvas canvas = curve(x -> 5);
