@@ -78,6 +78,8 @@ class ColorsPackageTest {
 	@Test
 	void scaleBarHonorsBorderInsets() {
 		ColorScaleBar bar = new ColorScaleBar(ScientificColorMap.TURBO);
+		// It is in no window to take a background from, and some borders need one.
+		bar.setBackground(Color.LIGHT_GRAY);
 		bar.setBorder(BorderFactory.createTitledBorder("Scale"));
 		bar.setSize(200, 54);
 		BufferedImage image = new BufferedImage(200, 54, BufferedImage.TYPE_INT_ARGB);

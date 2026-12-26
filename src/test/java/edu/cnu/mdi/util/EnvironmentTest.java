@@ -1,6 +1,7 @@
 package edu.cnu.mdi.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 import java.awt.Dimension;
@@ -30,8 +31,13 @@ class EnvironmentTest {
 	}
 
 	@Test
-	void screenHelpersAreSafeInHeadlessTests() {
-		assertEquals(1.0, Environment.getDisplayScaleFactor());
-		assertEquals(0, Environment.getGraphicsDevices().length);
+	void screenHelpersAreSafeWithOrWithoutADisplay() {
+		if (java.awt.GraphicsEnvironment.isHeadless()) {
+			assertEquals(1.0, Environment.getDisplayScaleFactor());
+			assertEquals(0, Environment.getGraphicsDevices().length);
+		} else {
+			assertTrue(Environment.getDisplayScaleFactor() > 0);
+			assertTrue(Environment.getGraphicsDevices().length > 0);
+		}
 	}
 }

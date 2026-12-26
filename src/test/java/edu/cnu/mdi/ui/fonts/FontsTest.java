@@ -24,7 +24,7 @@ class FontsTest {
         Fonts.refresh();
         assertEquals(11, Fonts.commonFont(java.awt.Font.BOLD, 11).getSize());
         assertTrue(Fonts.commonFont(java.awt.Font.BOLD, 11).isBold());
-        assertEquals(18.0f, Fonts.scaleFont(Fonts.defaultFont, 1.5f).getSize2D());
+        assertEquals(1.5f * Fonts.defaultFont.getSize2D(), Fonts.scaleFont(Fonts.defaultFont, 1.5f).getSize2D());
         assertThrows(IllegalArgumentException.class, () -> Fonts.scaleFont(null, 1.0f));
         assertThrows(IllegalArgumentException.class, () -> Fonts.scaleFont(Fonts.defaultFont, 0.0f));
     }

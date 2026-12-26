@@ -55,6 +55,8 @@
 	<!-- Build properties such as Java version, encoding, and dependency
 	versions -->
 	<properties>
+		<!-- Tests run without a display. To include the one that needs it: mvn test -Djava.awt.headless=false -->
+		<java.awt.headless>true</java.awt.headless>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
 		<!-- Java -->
@@ -128,7 +130,7 @@
 				<configuration>
 					<useModulePath>false</useModulePath>
 					<failIfNoTests>true</failIfNoTests>
-					<argLine>-Djava.awt.headless=true</argLine>
+					<argLine>-Djava.awt.headless=${java.awt.headless}</argLine>
 				</configuration>
 			</plugin>
 
