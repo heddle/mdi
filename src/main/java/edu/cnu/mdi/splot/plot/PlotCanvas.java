@@ -654,11 +654,15 @@ public class PlotCanvas extends JComponent implements DataChangeListener {
 
 		_plotTicks.draw((Graphics2D) g);
 
-		if (_parameters.isLegendDrawn()) {
-			_legend.draw((Graphics2D) g);
-		}
-		if (_parameters.extraDrawing()) {
+		// The extra text comes first, so that the legend can keep clear of it.
+		boolean extraShown = _parameters.extraDrawing() && _parameters.getExtraStrings() != null
+				&& _parameters.getExtraStrings().length > 0;
+		if (extraShown) {
 			_extra.draw((Graphics2D) g);
+		}
+		if (_parameters.isLegendDrawn()) {
+			_legend.place(_dataDrawer, extraShown ? _extra : null);
+			_legend.draw((Graphics2D) g);
 		}
 
 		firePropertyChange(DONEDRAWINGPROP, drawCount, ++drawCount);

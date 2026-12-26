@@ -70,6 +70,7 @@ public class PlotParameters {
 	private int _legendLineLength = 70;
 	private boolean _legendBorder = true;
 	private boolean _drawLegend = true;
+	private LegendPlacement _legendPlacement = LegendPlacement.AUTOMATIC;
 
 	// extra text
 	private boolean _extraBorder = true;
@@ -798,6 +799,33 @@ public class PlotParameters {
 	 */
 	public PlotParameters setLegendDrawing(boolean draw) {
 		_drawLegend = draw;
+		return this;
+	}
+
+	/**
+	 * Get where the legend is put. If the user has dragged it, it is where they left
+	 * it instead.
+	 *
+	 * @return the placement, {@link LegendPlacement#AUTOMATIC} unless it was set
+	 */
+	public LegendPlacement getLegendPlacement() {
+		return _legendPlacement;
+	}
+
+	/**
+	 * Set where the legend is put. This also moves a legend that the user has
+	 * dragged. The user can still drag it afterwards.
+	 *
+	 * @param placement the placement; {@code null} means
+	 *                  {@link LegendPlacement#AUTOMATIC}
+	 * @return this parameters instance (for chaining)
+	 */
+	public PlotParameters setLegendPlacement(LegendPlacement placement) {
+		_legendPlacement = (placement == null) ? LegendPlacement.AUTOMATIC : placement;
+		if (_canvas != null && _canvas.getLegend() != null) {
+			_canvas.getLegend().resetPlace();
+			_canvas.repaint();
+		}
 		return this;
 	}
 

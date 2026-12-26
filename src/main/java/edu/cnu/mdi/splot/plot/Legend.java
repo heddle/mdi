@@ -2,6 +2,8 @@ package edu.cnu.mdi.splot.plot;
 
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -37,6 +39,9 @@ public class Legend extends DraggableRectangle {
 
 	private int _numVisCurves;
 
+	// finds a good place
+	private final LegendPlacer _placer = new LegendPlacer();
+
 	/**
 	 * Create a Legend rectangle
 	 *
@@ -70,10 +75,7 @@ public class Legend extends DraggableRectangle {
 			return;
 		}
 
-		_numVisCurves = plotData.getVisibleCurves().size();
-
-		width = getLegendWidth();
-		height = getLegendHeight();
+		measure(plotData);
 
 		g2.setColor(_params.getTextBackground());
 		g2.fillRect(x, y, width, height);
@@ -93,10 +95,83 @@ public class Legend extends DraggableRectangle {
 		}
 	}
 
-	// draw the legend for a 2D histogram
-	private void histo2DDraw(Graphics2D g2, Histo2DData h2d) {
-		FontMetrics fm = _canvas.getFontMetrics(_params.getTextFont());
+	/**
+	 * Work out the size of the legend.
+	 *
+	 * @param plotData the data the legend is for
+	 * @return {@code true} if there is anything to draw
+	 */
+	private boolean measure(PlotData plotData) {
+		if (plotData == null) {
+			return false;
+		}
+		if (plotData.getType() == PlotDataType.H2D) {
+			Histo2DData h2d = plotData.getHisto2DData();
+			if (h2d == null) {
+				return false;
+			}
+			FontMetrics fm = _canvas.getFontMetrics(_params.getTextFont());
+			width = 0;
+			height = 0;
+			for (String s : histo2DStrings(h2d)) {
+				width = Math.max(width, 2 * HGAP + fm.stringWidth(s));
+				height += fm.getHeight();
+			}
+			return true;
+		}
+		_numVisCurves = plotData.getVisibleCurves().size();
+		if (_numVisCurves == 0) {
+			return false;
+		}
+		width = getLegendWidth();
+		height = getLegendHeight();
+		return true;
+	}
 
+	/**
+	 * Move the legend to where it belongs: where the user dragged it, or else where
+	 * the plot parameters say. It is always kept inside the plot area. The canvas
+	 * does this before it draws the legend.
+	 *
+	 * @param drawer what draws the data, used to see where they are
+	 * @param avoid  something else to keep clear of, or {@code null}
+	 */
+	void place(DataDrawer drawer, Rectangle avoid) {
+		Rectangle frame = _canvas.getActiveBounds();
+		if (frame == null || frame.width < 1 || frame.height < 1 || !measure(_canvas.getPlotData())) {
+			return;
+		}
+		Point p = getLocation();
+		if (!_beenMoved) {
+			p = switch (_params.getLegendPlacement()) {
+			case AUTOMATIC -> _placer.place(_canvas, drawer, width, height, avoid);
+			case TOP_LEFT -> LegendPlacer.Spot.TOP_LEFT.locate(frame, width, height);
+			case TOP_RIGHT -> LegendPlacer.Spot.TOP_RIGHT.locate(frame, width, height);
+			case BOTTOM_LEFT -> LegendPlacer.Spot.BOTTOM_LEFT.locate(frame, width, height);
+			case BOTTOM_RIGHT -> LegendPlacer.Spot.BOTTOM_RIGHT.locate(frame, width, height);
+			};
+		}
+		x = Math.max(frame.x, Math.min(frame.x + frame.width - width, p.x));
+		y = Math.max(frame.y, Math.min(frame.y + frame.height - height, p.y));
+	}
+
+	/** Forget where the user dragged the legend, and choose its place afresh. */
+	void resetPlace() {
+		_beenMoved = false;
+		_placer.reset();
+	}
+
+	/**
+	 * Get what chooses the automatic place.
+	 *
+	 * @return the placer
+	 */
+	LegendPlacer getPlacer() {
+		return _placer;
+	}
+
+	// the statistics shown for a 2D histogram
+	private ArrayList<String> histo2DStrings(Histo2DData h2d) {
 		ArrayList<String> strings = new ArrayList<>();
 		long totalEntries = h2d.getTotalCount();
 		if (totalEntries <  10000) {
@@ -127,14 +202,14 @@ public class Legend extends DraggableRectangle {
 
 		// mean
 		strings.add(String.format("<Z>: %.1f (occupied bins)", h2d.meanBin()));
+		return strings;
+	}
 
-		//determine required width and height
-		width = 0;
-		height = 0;
-		for (String s : strings) {
-			width = Math.max(width, 2*HGAP + fm.stringWidth(s));
-			height += fm.getHeight();
-		}
+	// draw the legend for a 2D histogram
+	private void histo2DDraw(Graphics2D g2, Histo2DData h2d) {
+		FontMetrics fm = _canvas.getFontMetrics(_params.getTextFont());
+		ArrayList<String> strings = histo2DStrings(h2d);
+		measure(_canvas.getPlotData());
 
 		g2.setColor(_params.getTextBackground());
 		g2.fillRect(x, y, width, height);

@@ -10,6 +10,7 @@ import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -193,6 +194,65 @@ public class CurveDrawer {
 
 			}
 		}
+	}
+
+	/** Pixels that count as the same place in a rough drawing. */
+	private static final int ROUGH = 3;
+
+	/**
+	 * Draw a rough version of a curve, which shows where it is. Symbols become
+	 * plain squares, and points that fall on the last one are left out.
+	 *
+	 * @param g2     the graphics context
+	 * @param canvas the plot canvas
+	 * @param curve  the curve to be drawn
+	 */
+	static void sketchCurve(Graphics2D g2, PlotCanvas canvas, ACurve curve) {
+		if (canvas.isBarPlot() || !(curve instanceof Curve || curve instanceof StripChartCurve)) {
+			drawCurve(g2, canvas, curve);
+			return;
+		}
+		if (curve.isDirty()) {
+			curve.doFit(true);
+		}
+		Snapshot snapshot = curve.snapshot();
+		if (snapshot.x == null || snapshot.x.length < 1) {
+			return;
+		}
+
+		boolean symbols = curve instanceof Curve && curve.getStyle().getSymbolType() != SymbolType.NOSYMBOL;
+		int size = Math.max(ROUGH, curve.getStyle().getSymbolSize());
+		int length = snapshot.x.length;
+		double[] x = new double[length];
+		double[] y = new double[length];
+		int kept = 0;
+		Point last = new Point();
+		Point p = new Point();
+		Point p1 = new Point();
+		Point2D.Double wp = new Point2D.Double();
+		g2.setColor(Color.black);
+		for (int i = 0; i < length; i++) {
+			wp.setLocation(snapshot.x[i], snapshot.y[i]);
+			canvas.dataToScreen(p, wp);
+			if (symbols && snapshot.e != null && snapshot.e[i] > 0) {
+				wp.setLocation(snapshot.x[i], snapshot.y[i] + snapshot.e[i]);
+				canvas.dataToScreen(p1, wp);
+				int top = p1.y;
+				wp.setLocation(snapshot.x[i], snapshot.y[i] - snapshot.e[i]);
+				canvas.dataToScreen(p1, wp);
+				g2.fillRect(p.x - ROUGH / 2, Math.min(top, p1.y), ROUGH, Math.abs(p1.y - top));
+			}
+			if (i > 0 && i < length - 1 && Math.abs(p.x - last.x) < ROUGH && Math.abs(p.y - last.y) < ROUGH) {
+				continue;
+			}
+			if (symbols) {
+				g2.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+			}
+			x[kept] = snapshot.x[i];
+			y[kept++] = snapshot.y[i];
+			last.setLocation(p);
+		}
+		drawFitOrLines(g2, canvas, curve, Arrays.copyOf(x, kept), Arrays.copyOf(y, kept));
 	}
 
 	/**

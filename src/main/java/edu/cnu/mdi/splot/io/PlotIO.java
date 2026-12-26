@@ -225,6 +225,7 @@ public final class PlotIO {
 
 		s.drawLegend = p.isLegendDrawn();
 		s.legendBorder = p.isLegendBorder();
+		s.legendPlacement = p.getLegendPlacement();
 		s.legendLineLength = p.getLegendLineLength();
 
 		s.drawExtra = p.extraDrawing();
@@ -480,6 +481,7 @@ public final class PlotIO {
 
 		p.setLegendDrawing(s.drawLegend);
 		p.setLegendBorder(s.legendBorder);
+		p.setLegendPlacement(s.legendPlacement);
 		p.setLegendLineLength(s.legendLineLength);
 
 		p.setExtraDrawing(s.drawExtra);
