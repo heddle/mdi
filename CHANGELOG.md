@@ -23,6 +23,10 @@ git tags.
   and then `repaint()` on the canvas.
 - `PlotParameters.setZRange(zMin, zMax)` fixes the color scale of a scalar field,
   and `setFieldSmooth(false)` shows its cells as plain rectangles.
+- `PlotParameters.setEqualScale(true)` makes one unit as long in x as in y, so
+  that circles stay round. The frame gets narrower or lower to fit; the limits do
+  not change. It works for every kind of plot with linear axes, is in the plot
+  preferences ("Same scale on both axes"), and is saved with the plot.
 - Two diverging color maps, `ScientificColorMap.ORANGE_BLUE` and `BLUE_RED`, with
   white in the middle for zero. They also appear wherever a color map can be
   chosen. `isDiverging()` tells them from the others.

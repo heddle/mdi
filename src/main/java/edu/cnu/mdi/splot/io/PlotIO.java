@@ -235,6 +235,7 @@ public final class PlotIO {
 		s.xLabel = p.getXLabel();
 		s.yLabel = p.getYLabel();
 
+		s.equalScale = p.isEqualScale();
 		s.reverseXaxis = p.isReverseXaxis();
 		s.reverseYaxis = p.isReverseYaxis();
 
@@ -495,6 +496,7 @@ public final class PlotIO {
 			p.setYLabel(s.yLabel);
 		}
 
+		p.setEqualScale(s.equalScale);
 		p.setReverseXaxis(s.reverseXaxis);
 		p.setReverseYaxis(s.reverseYaxis);
 

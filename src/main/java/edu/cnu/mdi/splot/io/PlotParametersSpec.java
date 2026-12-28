@@ -47,6 +47,9 @@ public final class PlotParametersSpec {
     public String zColorMap;
     public boolean showEmptyBins;
 
+    /** False in files saved before this was added. */
+    public boolean equalScale;
+
     // Scalar field knobs
     /** Null when the data decide. */
     public Double zMin;

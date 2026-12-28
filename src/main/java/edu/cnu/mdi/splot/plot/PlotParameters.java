@@ -47,6 +47,9 @@ public class PlotParameters {
 	private boolean _fieldSmooth = true;
 
 
+	// is one unit as long in x as in y?
+	private boolean _equalScale = false;
+
 	//reverse axes?
 	private boolean _reverseXaxis = false;
 	private boolean _reverseYaxis = false;
@@ -254,6 +257,35 @@ public class PlotParameters {
 	 */
 	public double getZMax() {
 		return _zMax;
+	}
+
+	/**
+	 * Check whether one unit is as long in x as in y.
+	 *
+	 * @return true if the plot is drawn to scale
+	 * @since 1.5.0
+	 */
+	public boolean isEqualScale() {
+		return _equalScale;
+	}
+
+	/**
+	 * Set whether one unit is as long in x as in y, so that circles stay round. The
+	 * limits stay as they are: the frame gets narrower or lower instead, and sits in
+	 * the middle of the space there is.
+	 *
+	 * <p>
+	 * It makes no difference while an axis is logarithmic, or if one side of the frame
+	 * would be too short to show anything.
+	 * </p>
+	 *
+	 * @param equal true to draw to scale, false (the default) to fill the space
+	 * @return this parameters instance (for chaining)
+	 * @since 1.5.0
+	 */
+	public PlotParameters setEqualScale(boolean equal) {
+		_equalScale = equal;
+		return this;
 	}
 
 	/**

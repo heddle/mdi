@@ -1139,6 +1139,27 @@ public class PlotCanvas extends JComponent implements DataChangeListener {
 			_activeBounds = new Rectangle();
 		}
 		_activeBounds.setBounds(left, top, right - left, bottom - top);
+		if (_parameters.isEqualScale() && !_xLogActive && !_yLogActive) {
+			equalizeScales();
+		}
+	}
+
+	/** The shortest side worth having when the scales are equal, in pixels. */
+	private static final int SHORTEST_SIDE = 20;
+
+	/** Shrinks the active bounds one way until a unit is as long in x as in y. */
+	private void equalizeScales() {
+		if (_worldSystem == null || !(_worldSystem.width > 0) || !(_worldSystem.height > 0)) {
+			return;
+		}
+		double unit = Math.min(_activeBounds.width / _worldSystem.width, _activeBounds.height / _worldSystem.height);
+		int width = (int) Math.round(unit * _worldSystem.width);
+		int height = (int) Math.round(unit * _worldSystem.height);
+		if (width < SHORTEST_SIDE || height < SHORTEST_SIDE) {
+			return;
+		}
+		_activeBounds.setBounds(_activeBounds.x + (_activeBounds.width - width) / 2,
+				_activeBounds.y + (_activeBounds.height - height) / 2, width, height);
 	}
 
 	/** Rebuilds the affine transforms from the current world system and active bounds. */

@@ -38,6 +38,7 @@ public class AxesTabPanel extends JPanel {
 	private final JCheckBox _logZ;           // heatmap only
 	private final JCheckBox _showEmptyBins;  // heatmap only
 	private final ColorMapSelectorPanel _colorMapPanel; // heatmap and scalar field only
+	private final JCheckBox _equalScale;
 	private final JCheckBox _smooth;         // scalar field only
 
 	private final JSpinner _decX;
@@ -97,6 +98,9 @@ public class AxesTabPanel extends JPanel {
 		_showEmptyBins.setToolTipText("If selected, bins with zero counts are shown in white");
 		_showEmptyBins.setSelected(_params.showEmptyBins());
 
+		_equalScale = new JCheckBox("Same scale on both axes", _params.isEqualScale());
+		_equalScale.setToolTipText("If selected, one unit is as long in x as in y, so circles stay round");
+
 		// scalar field only
 		_smooth = new JCheckBox("Smooth colors (field)", _params.isFieldSmooth());
 		_smooth.setToolTipText("If selected, colors blend from one cell of a scalar field to the next");
@@ -104,7 +108,7 @@ public class AxesTabPanel extends JPanel {
 		//color map for heatmap and scalar field
 		_colorMapPanel = new ColorMapSelectorPanel(_params.getColorMap());
 
-		// When log is selected, include-zero is meaningless/invalid.
+		// When log is selected, equal scales and include-zero are meaningless/invalid.
 		_logX.addActionListener(e -> updateForLogSelection());
 		_logY.addActionListener(e -> updateForLogSelection());
 
@@ -166,6 +170,8 @@ public class AxesTabPanel extends JPanel {
 		int row = c.gridy;
 		c.gridy = row + 2; // below the empty bins
 		add(_smooth, c);
+		c.gridy++;
+		add(_equalScale, c);
 		c.gridy = row;
 		c.insets = new Insets(c.insets.top, oldLeft, c.insets.bottom, c.insets.right); // res
 
@@ -214,6 +220,8 @@ public class AxesTabPanel extends JPanel {
 			_includeYZero.setSelected(false);
 		}
 
+		_equalScale.setEnabled(!xlog && !ylog);
+
 		// log Z only for heatmaps, colormap also for scalar fields
 		_logZ.setEnabled(_plotDataType == PlotDataType.H2D);
 		_smooth.setEnabled(_plotDataType == PlotDataType.FIELD);
@@ -238,6 +246,7 @@ public class AxesTabPanel extends JPanel {
 
 		_params.setLogZ(_logZ.isSelected());
 		_params.setShowEmptyBins(_showEmptyBins.isSelected());
+		_params.setEqualScale(_equalScale.isSelected());
 		_params.setFieldSmooth(_smooth.isSelected());
 
 		_params.includeXZero(_includeXZero.isSelected());
