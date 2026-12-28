@@ -52,6 +52,9 @@ public class AxesTabPanel extends JPanel {
 
 	private final PlotDataType _plotDataType;
 
+	// can x and y be the same kind of quantity?
+	private final boolean _comparableAxes;
+
 	/**
 	 * Create the axes tab panel. This includes controls for axis limits, scaling,
 	 * @param canvas the plot canvas
@@ -59,6 +62,9 @@ public class AxesTabPanel extends JPanel {
     public AxesTabPanel(PlotCanvas canvas) {
         _params = canvas.getParameters();
         _plotDataType = canvas.getPlotData().getType();
+        // Counts, categories and times are not comparable with what is on the other axis.
+        _comparableAxes = _plotDataType != PlotDataType.H1D && _plotDataType != PlotDataType.STRIP
+        		&& !canvas.isBarPlot();
 
 		setBorder(new CommonBorder("Axes"));
 		setLayout(new GridBagLayout());
@@ -220,7 +226,7 @@ public class AxesTabPanel extends JPanel {
 			_includeYZero.setSelected(false);
 		}
 
-		_equalScale.setEnabled(!xlog && !ylog);
+		_equalScale.setEnabled(_comparableAxes && !xlog && !ylog);
 
 		// log Z only for heatmaps, colormap also for scalar fields
 		_logZ.setEnabled(_plotDataType == PlotDataType.H2D);

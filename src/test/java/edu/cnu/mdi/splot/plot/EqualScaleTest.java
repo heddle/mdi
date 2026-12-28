@@ -4,12 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Component;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.nio.file.Path;
 
+import javax.swing.JCheckBox;
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
@@ -18,8 +20,12 @@ import org.junit.jupiter.api.io.TempDir;
 import edu.cnu.mdi.splot.edit.AxesTabPanel;
 import edu.cnu.mdi.splot.io.PlotIO;
 import edu.cnu.mdi.splot.pdata.Curve;
+import edu.cnu.mdi.splot.pdata.FieldData;
+import edu.cnu.mdi.splot.pdata.Histo2DData;
+import edu.cnu.mdi.splot.pdata.HistoData;
 import edu.cnu.mdi.splot.pdata.PlotData;
 import edu.cnu.mdi.splot.pdata.PlotDataType;
+import edu.cnu.mdi.splot.pdata.StripChartCurve;
 
 /** Checks plots drawn to scale. */
 class EqualScaleTest {
@@ -125,6 +131,44 @@ class EqualScaleTest {
 			log.setWorldSystem();
 			assertTrue(log.isXLogActive());
 			assertEquals(all, log.getActiveBounds());
+		});
+	}
+
+	private static boolean offered(PlotCanvas canvas) {
+		for (Component c : new AxesTabPanel(canvas).getComponents()) {
+			if (c instanceof JCheckBox box && box.getText().startsWith("Same scale")) {
+				return box.isEnabled();
+			}
+		}
+		throw new AssertionError("no such preference");
+	}
+
+	private static PlotCanvas plot(PlotData data) {
+		return new PlotCanvas(data, "t", "x", "y");
+	}
+
+	@Test
+	void preferencesOfferItOnlyWhereTheAxesCanBeCompared() throws Exception {
+		edt(() -> {
+			PlotCanvas xy = canvas(4, 4, 700, 400);
+			assertTrue(offered(xy));
+			assertTrue(offered(plot(new PlotData(new Histo2DData("h", 0, 1, 2, 0, 1, 2)))));
+			assertTrue(offered(plot(new PlotData(new FieldData("f", 0, 1, 2, 0, 1, 2)))));
+			assertFalse(offered(plot(new PlotData(new HistoData("h", 0, 1, 2)))));
+			StripChartCurve strip = new StripChartCurve("s", 10, x -> x, 60_000);
+			try {
+				assertFalse(offered(plot(new PlotData(strip))));
+			} finally {
+				strip.shutdown();
+			}
+			xy.getParameters().setXScale(PlotParameters.AxisScale.LOG10);
+			assertFalse(offered(xy));
+			xy.getParameters().setXScale(PlotParameters.AxisScale.LINEAR).addRenderHint(RenderHint.BARPLOT);
+			assertFalse(offered(xy));
+			// What a program has set is not lost.
+			xy.getParameters().setEqualScale(true);
+			new AxesTabPanel(xy).apply();
+			assertTrue(xy.getParameters().isEqualScale());
 		});
 	}
 

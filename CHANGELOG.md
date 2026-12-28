@@ -26,7 +26,9 @@ git tags.
 - `PlotParameters.setEqualScale(true)` makes one unit as long in x as in y, so
   that circles stay round. The frame gets narrower or lower to fit; the limits do
   not change. It works for every kind of plot with linear axes, is in the plot
-  preferences ("Same scale on both axes"), and is saved with the plot.
+  preferences ("Same scale on both axes"), and is saved with the plot. The
+  preference is grayed out for 1D histograms, bar plots and strip charts, where
+  the axes are never comparable.
 - Two diverging color maps, `ScientificColorMap.ORANGE_BLUE` and `BLUE_RED`, with
   white in the middle for zero. They also appear wherever a color map can be
   chosen. `isDiverging()` tells them from the others.
