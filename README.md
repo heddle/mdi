@@ -194,7 +194,7 @@ MDI is available on Maven Central:
 <dependency>
     <groupId>io.github.heddle</groupId>
     <artifactId>mdi</artifactId>
-    <version>1.4.1</version>
+    <version>1.5.0</version>
 </dependency>
 ```
 

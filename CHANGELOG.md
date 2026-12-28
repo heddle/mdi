@@ -13,6 +13,8 @@ git tags.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
 ### Added
 
 - sPlot draws scalar fields as images: waves, potentials, temperatures, or
