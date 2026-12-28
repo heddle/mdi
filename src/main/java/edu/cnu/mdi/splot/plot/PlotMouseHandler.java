@@ -11,6 +11,7 @@ import java.awt.geom.Point2D;
 import edu.cnu.mdi.feedback.FeedbackPane;
 import edu.cnu.mdi.splot.pdata.ACurve;
 import edu.cnu.mdi.splot.pdata.Curve;
+import edu.cnu.mdi.splot.pdata.FieldData;
 import edu.cnu.mdi.splot.pdata.Histo2DData;
 import edu.cnu.mdi.splot.pdata.HistoCurve;
 import edu.cnu.mdi.splot.pdata.HistoData;
@@ -150,6 +151,15 @@ public class PlotMouseHandler
 		}
 
 		feedback.append(String.format("(x, y) = (%7.2g, %-7.2g)", dataPoint.x, dataPoint.y));
+
+		if (plotData.isFieldData()) {
+			FieldData field = plotData.getFieldData();
+			double value = field.valueAt(dataPoint.x, dataPoint.y);
+			if (Double.isFinite(value) && canvas.getActiveBounds().contains(pp)) {
+				feedback.append(String.format("%s = %.4g", field.name(), value));
+			}
+			return;
+		}
 
 		if (plotData.isXYData()) {
 			if (canvas.isBarPlot()) {

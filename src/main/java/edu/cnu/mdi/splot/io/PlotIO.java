@@ -19,6 +19,7 @@ import edu.cnu.mdi.graphics.style.IStyled;
 import edu.cnu.mdi.splot.fit.CurveDrawingMethod;
 import edu.cnu.mdi.splot.pdata.ACurve;
 import edu.cnu.mdi.splot.pdata.Curve;
+import edu.cnu.mdi.splot.pdata.FieldData;
 import edu.cnu.mdi.splot.pdata.Histo2DData;
 import edu.cnu.mdi.splot.pdata.HistoCurve;
 import edu.cnu.mdi.splot.pdata.HistoData;
@@ -136,6 +137,8 @@ public final class PlotIO {
 			if (h2d != null) {
 				spec.histo2d = fromHisto2D(h2d);
 			}
+		} else if (spec.plotDataType == PlotDataType.FIELD) {
+			spec.field = fromField(data.getFieldData());
 		} else {
 			for (ACurve c : data.getCurves()) {
 				spec.curves.add(fromCurve(c, data.getType()));
@@ -184,6 +187,46 @@ public final class PlotIO {
 	    return s;
 	}
 
+
+	// ---------------------------
+	// Scalar field (FieldData) <-> spec
+	// ---------------------------
+
+	private static FieldSpec fromField(FieldData field) {
+		FieldSpec s = new FieldSpec();
+		s.name = field.name();
+		s.nx = field.nx();
+		s.ny = field.ny();
+		s.xmin = field.xMin();
+		s.xmax = field.xMax();
+		s.ymin = field.yMin();
+		s.ymax = field.yMax();
+		double[] values = field.snapshot();
+		s.values = new Double[values.length];
+		for (int i = 0; i < values.length; i++) {
+			// JSON has no way to write the others
+			s.values[i] = Double.isFinite(values[i]) ? values[i] : null;
+		}
+		return s;
+	}
+
+	private static FieldData buildField(FieldSpec s) throws PlotDataException {
+		if (s == null || s.values == null) {
+			throw new PlotDataException("Missing scalar field data.");
+		}
+		try {
+			FieldData field = new FieldData(s.name != null ? s.name : "Field", s.xmin, s.xmax, s.nx, s.ymin, s.ymax,
+					s.ny);
+			double[] values = new double[s.values.length];
+			for (int i = 0; i < values.length; i++) {
+				values[i] = s.values[i] == null ? Double.NaN : s.values[i];
+			}
+			field.setValues(values);
+			return field;
+		} catch (IllegalArgumentException e) {
+			throw new PlotDataException("Bad scalar field data: " + e.getMessage());
+		}
+	}
 
 	private static PlotParametersSpec fromParameters(PlotParameters p) {
 		PlotParametersSpec s = new PlotParametersSpec();
@@ -236,6 +279,10 @@ public final class PlotIO {
 		s.logZ = p.isLogZ();
 		s.zColorMap = (p.getColorMap() == null) ? null : p.getColorMap().name();
 		s.showEmptyBins = p.showEmptyBins();
+
+		s.zMin = Double.isNaN(p.getZMin()) ? null : p.getZMin();
+		s.zMax = Double.isNaN(p.getZMax()) ? null : p.getZMax();
+		s.fieldSmooth = p.isFieldSmooth();
 
 		return s;
 	}
@@ -304,6 +351,10 @@ public final class PlotIO {
 	    if (type == PlotDataType.H2D) {
 	        Histo2DData h2d = buildH2D(spec);      // helper shown below
 	        return newPlotDataForH2D(h2d);         // your existing helper
+	    }
+
+	    if (type == PlotDataType.FIELD) {
+	        return new PlotData(buildField(spec.field));
 	    }
 
 	    // For everything else, curves are required
@@ -493,6 +544,12 @@ public final class PlotIO {
 		// Heatmap knobs
 		p.setLogZ(s.logZ);
 		p.setShowEmptyBins(s.showEmptyBins);
+
+		// Scalar field knobs
+		if (s.zMin != null && s.zMax != null && s.zMin < s.zMax) {
+			p.setZRange(s.zMin, s.zMax);
+		}
+		p.setFieldSmooth(s.fieldSmooth == null || s.fieldSmooth);
 		if (s.zColorMap != null) {
 			try {
 				p.setColorMap(ScientificColorMap.valueOf(s.zColorMap));

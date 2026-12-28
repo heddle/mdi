@@ -41,6 +41,11 @@ public class PlotParameters {
 	private ScientificColorMap _zColorMap = ScientificColorMap.VIRIDIS;
 	private boolean _showEmptyBins = false;
 
+	// scalar field images; NaN means that the data decide
+	private double _zMin = Double.NaN;
+	private double _zMax = Double.NaN;
+	private boolean _fieldSmooth = true;
+
 
 	//reverse axes?
 	private boolean _reverseXaxis = false;
@@ -196,6 +201,83 @@ public class PlotParameters {
 	        _zColorMap = colorMap;
 	    }
 	    return this;
+	}
+
+	/**
+	 * Set the values at the two ends of the color scale of a scalar field image.
+	 * Values beyond them get the color at that end. Set them for a field that
+	 * changes, so that the same color keeps meaning the same value, or when a few
+	 * values are far larger than all the rest.
+	 *
+	 * @param zMin the value at the lower end
+	 * @param zMax the value at the higher end
+	 * @return this parameters instance (for chaining)
+	 * @throws IllegalArgumentException unless both are finite and zMin is below zMax
+	 * @since 1.5.0
+	 */
+	public PlotParameters setZRange(double zMin, double zMax) {
+		if (!Double.isFinite(zMin) || !Double.isFinite(zMax) || !(zMin < zMax)) {
+			throw new IllegalArgumentException("Not a range of values: " + zMin + " to " + zMax);
+		}
+		_zMin = zMin;
+		_zMax = zMax;
+		return this;
+	}
+
+	/**
+	 * Let the data decide the ends of the color scale of a scalar field image, which
+	 * is how it starts. A diverging color map then has zero in the middle, and any
+	 * other map goes from the lowest value to the highest.
+	 *
+	 * @return this parameters instance (for chaining)
+	 * @since 1.5.0
+	 */
+	public PlotParameters setZRangeAutomatic() {
+		_zMin = Double.NaN;
+		_zMax = Double.NaN;
+		return this;
+	}
+
+	/**
+	 * @return the value set for the lower end of the color scale, or {@code NaN} if
+	 *         the data decide
+	 * @since 1.5.0
+	 */
+	public double getZMin() {
+		return _zMin;
+	}
+
+	/**
+	 * @return the value set for the higher end of the color scale, or {@code NaN} if
+	 *         the data decide
+	 * @since 1.5.0
+	 */
+	public double getZMax() {
+		return _zMax;
+	}
+
+	/**
+	 * Check whether the colors of a scalar field image blend from one cell to the
+	 * next.
+	 *
+	 * @return true if they blend, false if every cell is a plain rectangle
+	 * @since 1.5.0
+	 */
+	public boolean isFieldSmooth() {
+		return _fieldSmooth;
+	}
+
+	/**
+	 * Set whether the colors of a scalar field image blend from one cell to the next.
+	 * They never do if an axis is logarithmic.
+	 *
+	 * @param smooth true to blend (the default), false for plain rectangles
+	 * @return this parameters instance (for chaining)
+	 * @since 1.5.0
+	 */
+	public PlotParameters setFieldSmooth(boolean smooth) {
+		_fieldSmooth = smooth;
+		return this;
 	}
 
 	/**

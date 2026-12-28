@@ -37,7 +37,8 @@ public class AxesTabPanel extends JPanel {
 	private final JCheckBox _logY;
 	private final JCheckBox _logZ;           // heatmap only
 	private final JCheckBox _showEmptyBins;  // heatmap only
-	private final ColorMapSelectorPanel _colorMapPanel; // heatmap only
+	private final ColorMapSelectorPanel _colorMapPanel; // heatmap and scalar field only
+	private final JCheckBox _smooth;         // scalar field only
 
 	private final JSpinner _decX;
 	private final JSpinner _expX;
@@ -96,7 +97,11 @@ public class AxesTabPanel extends JPanel {
 		_showEmptyBins.setToolTipText("If selected, bins with zero counts are shown in white");
 		_showEmptyBins.setSelected(_params.showEmptyBins());
 
-		//color map for heatmap
+		// scalar field only
+		_smooth = new JCheckBox("Smooth colors (field)", _params.isFieldSmooth());
+		_smooth.setToolTipText("If selected, colors blend from one cell of a scalar field to the next");
+
+		//color map for heatmap and scalar field
 		_colorMapPanel = new ColorMapSelectorPanel(_params.getColorMap());
 
 		// When log is selected, include-zero is meaningless/invalid.
@@ -152,12 +157,16 @@ public class AxesTabPanel extends JPanel {
 		c.gridy++;
 		add(_showEmptyBins, c);
 		c.gridy -= 3;
-		JLabel cmLabel = new JLabel("Color Map (heatmap)");
+		JLabel cmLabel = new JLabel("Color Map (heatmap, field)");
 		cmLabel.setFont(Fonts.defaultFont);
 		add(cmLabel, c);
 		c.gridy++;
 		add(_colorMapPanel, c);
 		c.gridy++;
+		int row = c.gridy;
+		c.gridy = row + 2; // below the empty bins
+		add(_smooth, c);
+		c.gridy = row;
 		c.insets = new Insets(c.insets.top, oldLeft, c.insets.bottom, c.insets.right); // res
 
 
@@ -205,9 +214,10 @@ public class AxesTabPanel extends JPanel {
 			_includeYZero.setSelected(false);
 		}
 
-		// log Z and colormap only for heatmaps
+		// log Z only for heatmaps, colormap also for scalar fields
 		_logZ.setEnabled(_plotDataType == PlotDataType.H2D);
-		_colorMapPanel.setEnabled(_plotDataType == PlotDataType.H2D);
+		_smooth.setEnabled(_plotDataType == PlotDataType.FIELD);
+		_colorMapPanel.setEnabled(_plotDataType == PlotDataType.H2D || _plotDataType == PlotDataType.FIELD);
 	}
 
 	/**
@@ -228,6 +238,7 @@ public class AxesTabPanel extends JPanel {
 
 		_params.setLogZ(_logZ.isSelected());
 		_params.setShowEmptyBins(_showEmptyBins.isSelected());
+		_params.setFieldSmooth(_smooth.isSelected());
 
 		_params.includeXZero(_includeXZero.isSelected());
 		_params.includeYZero(_includeYZero.isSelected());

@@ -4,7 +4,6 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.Shape;
 import java.util.Collection;
-import java.util.Vector;
 
 import edu.cnu.mdi.graphics.GraphicsUtils;
 import edu.cnu.mdi.splot.pdata.ACurve;
@@ -71,17 +70,17 @@ public class DataDrawer {
 
 		g2.setClip(clipRect);
 
-		// any fixed horizontal or verticallines?
-		Vector<PlotLine> lines = _plotCanvas.getParameters().getPlotLines();
-		if (!lines.isEmpty()) {
-			for (PlotLine line : lines) {
-				line.draw(g2);
-			}
+		// an image would hide the fixed lines, so they go on top of it
+		if (!plotData.isFieldData()) {
+			drawLines(g2);
 		}
 
 		//heatmaps have no curves, treated separately
 		if (plotData.isHisto2DData()) {
 			HeatmapDrawer.drawHeatmap(g2, _plotCanvas, plotData.getHisto2DData());
+		} else if (plotData.isFieldData()) {
+			FieldDrawer.draw(g2, _plotCanvas, plotData.getFieldData());
+			drawLines(g2);
 		} else {
 			Collection<ACurve> curves = plotData.getCurves();
 			for (ACurve curve : curves) {
@@ -98,6 +97,13 @@ public class DataDrawer {
 
 		// restore the old clip
 		g2.setClip(oldClip);
+	}
+
+	// any fixed horizontal or vertical lines
+	private void drawLines(Graphics2D g2) {
+		for (PlotLine line : _plotCanvas.getParameters().getPlotLines()) {
+			line.draw(g2);
+		}
 	}
 
 }

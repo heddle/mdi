@@ -4,6 +4,8 @@ import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -13,6 +15,7 @@ import edu.cnu.mdi.graphics.style.Styled;
 import edu.cnu.mdi.graphics.style.SymbolType;
 import edu.cnu.mdi.splot.fit.CurveDrawingMethod;
 import edu.cnu.mdi.splot.pdata.ACurve;
+import edu.cnu.mdi.splot.pdata.FieldData;
 import edu.cnu.mdi.splot.pdata.Histo2DData;
 import edu.cnu.mdi.splot.pdata.HistoCurve;
 import edu.cnu.mdi.splot.pdata.PlotData;
@@ -33,6 +36,10 @@ public class Legend extends DraggableRectangle {
 
 	// extra v gap
 	private final int VGAP = 6;
+
+	// the color scale of a scalar field
+	private static final int BAR_WIDTH = 140;
+	private static final int BAR_HEIGHT = 12;
 
 	private int _maxStringWidth;
 	private int _extra;
@@ -67,6 +74,12 @@ public class Legend extends DraggableRectangle {
 			if (h2d != null) {
 				histo2DDraw(g2, h2d);
 			}
+			return;
+		}
+
+		// a scalar field has a color scale
+		if (plotData.getType() == PlotDataType.FIELD) {
+			drawFieldKey(g2, plotData.getFieldData());
 			return;
 		}
 
@@ -117,6 +130,16 @@ public class Legend extends DraggableRectangle {
 				width = Math.max(width, 2 * HGAP + fm.stringWidth(s));
 				height += fm.getHeight();
 			}
+			return true;
+		}
+		if (plotData.getType() == PlotDataType.FIELD) {
+			FontMetrics fm = _canvas.getFontMetrics(_params.getTextFont());
+			int labels = 0;
+			for (String label : fieldLabels(plotData.getFieldData())) {
+				labels += fm.stringWidth(label) + 2 * HGAP;
+			}
+			width = 2 * HGAP + Math.max(BAR_WIDTH, Math.max(labels, fm.stringWidth(plotData.getFieldData().name())));
+			height = 2 * VGAP + 2 * fm.getHeight() + BAR_HEIGHT;
 			return true;
 		}
 		_numVisCurves = plotData.getVisibleCurves().size();
@@ -219,6 +242,58 @@ public class Legend extends DraggableRectangle {
 			ys += fm.getHeight();
 		}
 
+	}
+
+	// what it says under the left end, the middle and the right end of the color scale
+	private String[] fieldLabels(FieldData field) {
+		double[] range = FieldDrawer.range(_params, field);
+		double size = Math.max(Math.abs(range[0]), Math.abs(range[1]));
+		return new String[] { fieldLabel(range[0], size), fieldLabel(0.5 * (range[0] + range[1]), size),
+				fieldLabel(range[1], size) };
+	}
+
+	private static String fieldLabel(double value, double size) {
+		if (Math.abs(value) < 1e-9 * size) {
+			return "0";
+		}
+		if (Math.abs(value) >= 1e-3 && Math.abs(value) < 1e5) {
+			return new BigDecimal(value).round(new MathContext(3)).stripTrailingZeros().toPlainString();
+		}
+		return String.format("%.1e", value);
+	}
+
+	// draw the color scale of a scalar field
+	private void drawFieldKey(Graphics2D g2, FieldData field) {
+		FontMetrics fm = _canvas.getFontMetrics(_params.getTextFont());
+		measure(_canvas.getPlotData());
+
+		g2.setColor(_params.getTextBackground());
+		g2.fillRect(x, y, width, height);
+
+		if (_params.isLegendBorder()) {
+			g2.setColor(_params.getTextBorderColor());
+			g2.drawRect(x, y, width, height);
+		}
+
+		g2.setFont(_params.getTextFont());
+		g2.setColor(_params.getTextForeground());
+		g2.drawString(field.name(), x + (width - fm.stringWidth(field.name())) / 2, y + VGAP + fm.getAscent());
+
+		int left = x + HGAP;
+		int top = y + VGAP + fm.getHeight();
+		int across = width - 2 * HGAP;
+		for (int i = 0; i < across; i++) {
+			g2.setColor(_params.getColorMap().colorAt(i / (across - 1.0)));
+			g2.fillRect(left + i, top, 1, BAR_HEIGHT);
+		}
+		g2.setColor(_params.getTextForeground());
+		g2.drawRect(left, top, across - 1, BAR_HEIGHT);
+
+		String[] labels = fieldLabels(field);
+		for (int i = 0; i < labels.length; i++) {
+			int spare = across - fm.stringWidth(labels[i]);
+			g2.drawString(labels[i], left + i * spare / 2, top + BAR_HEIGHT + 2 + fm.getAscent());
+		}
 	}
 
 	// draw the info for the given curve

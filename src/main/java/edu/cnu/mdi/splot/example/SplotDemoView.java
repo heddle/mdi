@@ -52,6 +52,7 @@ public class SplotDemoView {
 		JMenuItem histoItem          = new JMenuItem("Histogram");
 		JMenuItem growingHistoItem   = new JMenuItem("Growing Histogram");
 		JMenuItem heatmapItem        = new JMenuItem("Heatmap");
+		JMenuItem fieldItem          = new JMenuItem("Scalar Field");
 		JMenuItem lineItem           = new JMenuItem("Straight Line Fit");
 		JMenuItem stripItem          = new JMenuItem("Memory Use Strip Chart");
 		JMenuItem threeGaussiansItem = new JMenuItem("Three Gaussians");
@@ -107,6 +108,11 @@ public class SplotDemoView {
 
 		heatmapItem.addActionListener(e -> {
 			Heatmap example = new Heatmap(true);
+			view.switchToPlotPanel(example.getPlotPanel());
+		});
+
+		fieldItem.addActionListener(e -> {
+			ScalarField example = new ScalarField(true);
 			view.switchToPlotPanel(example.getPlotPanel());
 		});
 
@@ -177,6 +183,7 @@ public class SplotDemoView {
 		examplesMenu.add(histoItem);
 		examplesMenu.add(growingHistoItem);
 		examplesMenu.add(heatmapItem);
+		examplesMenu.add(fieldItem);
 		examplesMenu.add(lineItem);
 		examplesMenu.add(stripItem);
 		examplesMenu.add(threeGaussiansItem);

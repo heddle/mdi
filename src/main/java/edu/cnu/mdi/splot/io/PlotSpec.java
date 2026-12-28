@@ -17,5 +17,7 @@ public final class PlotSpec {
 
     public Histo2DSpec histo2d;
 
+    public FieldSpec field;
+
     public List<CurveSpec> curves = new ArrayList<>();
 }

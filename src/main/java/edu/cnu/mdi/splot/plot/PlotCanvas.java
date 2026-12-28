@@ -26,6 +26,7 @@ import edu.cnu.mdi.splot.pdata.DataChangeListener;
 import edu.cnu.mdi.splot.pdata.PlotData;
 import edu.cnu.mdi.splot.pdata.PlotDataType;
 import edu.cnu.mdi.splot.pdata.Snapshot;
+import edu.cnu.mdi.ui.colors.ScientificColorMap;
 
 /**
  * The primary Swing component for rendering a 2-D scientific plot.
@@ -187,6 +188,13 @@ public class PlotCanvas extends JComponent implements DataChangeListener {
 		_parameters.setXLabel(xLabel);
 		_parameters.setYLabel(yLabel);
 		_plotTicks  = new PlotTicks(this);
+
+		if (plotData.isFieldData()) {
+			// Negative values are likely, and the image need not have a margin.
+			_parameters.setColorMap(ScientificColorMap.ORANGE_BLUE);
+			_parameters.setXLimitsMethod(LimitsMethod.USEDATALIMITS);
+			_parameters.setYLimitsMethod(LimitsMethod.USEDATALIMITS);
+		}
 
 		setPlotData(plotData);
 

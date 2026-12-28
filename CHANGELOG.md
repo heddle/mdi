@@ -13,6 +13,21 @@ git tags.
 
 ## [Unreleased]
 
+### Added
+
+- sPlot draws scalar fields as images: waves, potentials, temperatures, or
+  anything else with a number at every place. Values may be negative, and cells
+  without a finite value stay empty. Put the numbers in a `FieldData` and pass it
+  to `new PlotData(field)`. The legend shows the color scale, and the plot can be
+  zoomed, edited and saved like any other. For a moving picture, call `setValues`
+  and then `repaint()` on the canvas.
+- `PlotParameters.setZRange(zMin, zMax)` fixes the color scale of a scalar field,
+  and `setFieldSmooth(false)` shows its cells as plain rectangles.
+- Two diverging color maps, `ScientificColorMap.ORANGE_BLUE` and `BLUE_RED`, with
+  white in the middle for zero. They also appear wherever a color map can be
+  chosen. `isDiverging()` tells them from the others.
+- A "Scalar Field" demo in the plot gallery: moving waves from two sources.
+
 ## [1.4.1] - 2026-12-26
 
 ### Added

@@ -58,6 +58,9 @@ public class PlotData implements CurveChangeListener {
 	 */
 	private Histo2DData histo2DData;
 
+	/** Scalar field data, if applicable. Like a 2D histogram it has no curves. */
+	private FieldData fieldData;
+
 	/**
 	 * Create plot data from one or more 1D histogram data objects. Each
 	 * {@link HistoData} is wrapped in a {@link HistoCurve} and added to this model.
@@ -96,6 +99,21 @@ public class PlotData implements CurveChangeListener {
 		type = PlotDataType.H2D;
 		// there are no curves for 2D histograms which is why we cache the data
 		this.histo2DData = histo2D;
+	}
+
+	/**
+	 * Create plot data for a scalar field, which is drawn as an image.
+	 *
+	 * @param field the field (non-null)
+	 * @throws PlotDataException if the field is null
+	 * @since 1.5.0
+	 */
+	public PlotData(FieldData field) throws PlotDataException {
+		if (field == null) {
+			throw new PlotDataException("Must supply a non-null field data object.");
+		}
+		type = PlotDataType.FIELD;
+		this.fieldData = field;
 	}
 
 	/**
@@ -182,6 +200,9 @@ public class PlotData implements CurveChangeListener {
 		case H2D:
 			throw new PlotDataException("Use PlotData(Histo2DData) constructor for 2D histograms.");
 
+		case FIELD:
+			throw new PlotDataException("Use PlotData(FieldData) constructor for scalar fields.");
+
 		case H1D:
 			throw new PlotDataException("Use PlotData(HistoData...) constructor for 1D histograms.");
 
@@ -217,6 +238,26 @@ public class PlotData implements CurveChangeListener {
 	 */
 	public Histo2DData getHisto2DData() {
 		return histo2DData;
+	}
+
+	/**
+	 * Get the scalar field, if applicable.
+	 *
+	 * @return the scalar field, or null if this is something else
+	 * @since 1.5.0
+	 */
+	public FieldData getFieldData() {
+		return fieldData;
+	}
+
+	/**
+	 * Determine whether this is a scalar field, which is drawn as an image.
+	 *
+	 * @return true if it is a scalar field
+	 * @since 1.5.0
+	 */
+	public boolean isFieldData() {
+		return type == PlotDataType.FIELD;
 	}
 
 	/**
@@ -275,7 +316,7 @@ public class PlotData implements CurveChangeListener {
 
 	/** @return curve count. */
 	public int size() {
-		if (isHisto2DData()) {
+		if (isHisto2DData() || isFieldData()) {
 			return 1; // there are no curves, but we treat as one for convenience
 		}
 		return curves.size();
@@ -373,6 +414,9 @@ public class PlotData implements CurveChangeListener {
 		if (isHisto2DData()) {
 			return histo2DData.xMin();
 		}
+		if (isFieldData()) {
+			return fieldData.xMin();
+		}
 
 		if (curves.isEmpty()) {
 			return Double.NaN;
@@ -392,6 +436,9 @@ public class PlotData implements CurveChangeListener {
 
 		if (isHisto2DData()) {
 			return histo2DData.xMax();
+		}
+		if (isFieldData()) {
+			return fieldData.xMax();
 		}
 
 		if (curves.isEmpty()) {
@@ -413,6 +460,9 @@ public class PlotData implements CurveChangeListener {
 		if (isHisto2DData()) {
 			return histo2DData.yMin();
 		}
+		if (isFieldData()) {
+			return fieldData.yMin();
+		}
 
 		if (curves.isEmpty()) {
 			return Double.NaN;
@@ -432,6 +482,9 @@ public class PlotData implements CurveChangeListener {
 
 		if (isHisto2DData()) {
 			return histo2DData.yMax();
+		}
+		if (isFieldData()) {
+			return fieldData.yMax();
 		}
 
 		if (curves.isEmpty()) {

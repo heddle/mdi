@@ -61,14 +61,47 @@ public enum ScientificColorMap {
             new Color(128, 128, 128),
             new Color(192, 192, 192),
             new Color(255, 255, 255)
-    });
+    }),
+
+    // --- DIVERGING ---
+    // Best Use Case: values of either sign. White in the middle is for zero.
+    /** Orange below, white in the middle, blue above. Fine for color-blind readers. @since 1.5.0 */
+    ORANGE_BLUE("Orange-White-Blue", new Color[] {
+            new Color(214, 104, 32),
+            new Color(255, 255, 255),
+            new Color(43, 95, 176)
+    }, true),
+
+    /** Blue below, white in the middle, red above. @since 1.5.0 */
+    BLUE_RED("Blue-White-Red", new Color[] {
+            new Color(33, 102, 172),
+            new Color(255, 255, 255),
+            new Color(178, 24, 43)
+    }, true);
 
     private final String _label;
     private final Color[] _scale;
+    private final boolean _diverging;
 
     ScientificColorMap(String label, Color[] scale) {
+        this(label, scale, false);
+    }
+
+    ScientificColorMap(String label, Color[] scale, boolean diverging) {
         _label = label;
         _scale = scale;
+        _diverging = diverging;
+    }
+
+    /**
+     * Check whether this map has two different ends and a pale middle, meant for
+     * values above and below zero.
+     *
+     * @return true if the middle of the map stands for zero
+     * @since 1.5.0
+     */
+    public boolean isDiverging() {
+        return _diverging;
     }
 
     @Override

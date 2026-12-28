@@ -40,10 +40,10 @@ public class SplotEditMenu extends JMenu implements ActionListener {
 		plotCanvas = canvas;
 		prefItem = addMenuItem("Preferences...", 'P', this);
 
-		boolean isHisto2D = canvas.getPlotData().getType() == PlotDataType.H2D;
+		PlotDataType type = canvas.getPlotData().getType();
 
-		// 2D histos do not have curves to edit
-		if (!isHisto2D) {
+		// 2D histos and scalar fields do not have curves to edit
+		if (type != PlotDataType.H2D && type != PlotDataType.FIELD) {
 			curveItem = addMenuItem("Curves...", 'C', this);
 		}
 	}

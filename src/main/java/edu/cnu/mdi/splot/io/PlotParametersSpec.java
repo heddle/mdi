@@ -47,6 +47,13 @@ public final class PlotParametersSpec {
     public String zColorMap;
     public boolean showEmptyBins;
 
+    // Scalar field knobs
+    /** Null when the data decide. */
+    public Double zMin;
+    public Double zMax;
+    /** Null in files saved before this was added, which means smooth. */
+    public Boolean fieldSmooth;
+
     // Tick formatting knobs
     public int numDecimalX;
     public int minExponentX;

@@ -237,8 +237,8 @@ final class BoxPlacer {
 		/** The running sums, or null if no place can be better than another. */
 		private int[][] sums() {
 			PlotData data = canvas.getPlotData();
-			// A heatmap covers everything.
-			if (sums == null && data != null && !data.isHisto2DData()) {
+			// A heatmap or an image covers everything.
+			if (sums == null && data != null && !data.isHisto2DData() && !data.isFieldData()) {
 				sums = draw(canvas, drawer, data, canvas.getActiveBounds());
 			}
 			return sums;
