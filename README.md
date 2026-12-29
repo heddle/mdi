@@ -68,6 +68,7 @@ The built-in plotting module provides:
 - Swing EDT-safe rendering  
 - Curve fitting  
 - Histograms, heatmaps, and scalar fields drawn as images  
+- Optional equal scales on both axes, and ticks at round numbers  
 - Save and open plots as JSON, and import or export XY data as CSV  
 - Lock-free staging queues for background updates  
 - Coalesced repaint events  

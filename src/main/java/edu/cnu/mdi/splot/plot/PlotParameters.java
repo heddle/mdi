@@ -47,6 +47,9 @@ public class PlotParameters {
 	private boolean _fieldSmooth = true;
 
 
+	// are the ticks at round numbers?
+	private boolean _roundTicks = false;
+
 	// is one unit as long in x as in y?
 	private boolean _equalScale = false;
 
@@ -285,6 +288,38 @@ public class PlotParameters {
 	 */
 	public PlotParameters setEqualScale(boolean equal) {
 		_equalScale = equal;
+		return this;
+	}
+
+	/**
+	 * Check whether the ticks are at round numbers.
+	 *
+	 * @return true if linear axes have their ticks at round numbers
+	 * @since 1.6.0
+	 */
+	public boolean isRoundTicks() {
+		return _roundTicks;
+	}
+
+	/**
+	 * Set whether the ticks of linear axes are at round numbers: multiples of 1, 2 or
+	 * 5 times a power of ten. Otherwise they divide the axis into equal parts, wherever
+	 * its limits are.
+	 *
+	 * <p>
+	 * The limits do not change. The numbers of ticks set in {@link PlotTicks} are then
+	 * only a guide, and 0 still means none. Labels get the decimals they need, whatever
+	 * {@link #setNumDecimalX(int)}, {@link #setMinExponentX(int)} and the same settings
+	 * for y say. It makes no difference to logarithmic axes, the names under a bar plot,
+	 * or labels with the numbers of the bins of a histogram.
+	 * </p>
+	 *
+	 * @param round true for round numbers, false (the default) for equal parts
+	 * @return this parameters instance (for chaining)
+	 * @since 1.6.0
+	 */
+	public PlotParameters setRoundTicks(boolean round) {
+		_roundTicks = round;
 		return this;
 	}
 

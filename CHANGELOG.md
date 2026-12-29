@@ -13,6 +13,14 @@ git tags.
 
 ## [Unreleased]
 
+### Added
+
+- `PlotParameters.setRoundTicks(true)` puts the ticks of linear sPlot axes at round
+  numbers such as 0, 20, 40, whatever the limits are. Labels get only the decimals
+  they need, and there are fewer ticks when the labels would not fit. It is off by
+  default, is in the plot preferences as "Ticks at round numbers", and is saved with
+  the plot. The Scalar Field demo uses it.
+
 ## [1.5.0] - 2026-12-28
 
 ### Added

@@ -87,7 +87,7 @@ public class ScalarField extends AExample {
 		// The same color should mean the same height all the time.
 		canvas.getParameters().setZRange(-0.8, 0.8);
 		// The waves are round.
-		canvas.getParameters().setEqualScale(true);
+		canvas.getParameters().setEqualScale(true).setRoundTicks(true);
 	}
 
 	@Override

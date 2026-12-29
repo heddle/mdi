@@ -39,6 +39,7 @@ public class AxesTabPanel extends JPanel {
 	private final JCheckBox _showEmptyBins;  // heatmap only
 	private final ColorMapSelectorPanel _colorMapPanel; // heatmap and scalar field only
 	private final JCheckBox _equalScale;
+	private final JCheckBox _roundTicks;
 	private final JCheckBox _smooth;         // scalar field only
 
 	private final JSpinner _decX;
@@ -106,6 +107,10 @@ public class AxesTabPanel extends JPanel {
 
 		_equalScale = new JCheckBox("Same scale on both axes", _params.isEqualScale());
 		_equalScale.setToolTipText("If selected, one unit is as long in x as in y, so circles stay round");
+
+		_roundTicks = new JCheckBox("Ticks at round numbers", _params.isRoundTicks());
+		_roundTicks.setToolTipText("If selected, linear axes have ticks at numbers like 0, 20, 40, with only the decimals needed");
+		_roundTicks.addActionListener(e -> updateForLogSelection());
 
 		// scalar field only
 		_smooth = new JCheckBox("Smooth colors (field)", _params.isFieldSmooth());
@@ -178,6 +183,8 @@ public class AxesTabPanel extends JPanel {
 		add(_smooth, c);
 		c.gridy++;
 		add(_equalScale, c);
+		c.gridy++;
+		add(_roundTicks, c);
 		c.gridy = row;
 		c.insets = new Insets(c.insets.top, oldLeft, c.insets.bottom, c.insets.right); // res
 
@@ -228,6 +235,14 @@ public class AxesTabPanel extends JPanel {
 
 		_equalScale.setEnabled(_comparableAxes && !xlog && !ylog);
 
+		_roundTicks.setEnabled(!xlog || !ylog);
+		// Round ticks choose their own decimals, but the statistics of a histogram use these too.
+		boolean formats = !_roundTicks.isSelected() || _plotDataType == PlotDataType.H1D;
+		_decX.setEnabled(formats);
+		_expX.setEnabled(formats);
+		_decY.setEnabled(formats);
+		_expY.setEnabled(formats);
+
 		// log Z only for heatmaps, colormap also for scalar fields
 		_logZ.setEnabled(_plotDataType == PlotDataType.H2D);
 		_smooth.setEnabled(_plotDataType == PlotDataType.FIELD);
@@ -253,6 +268,7 @@ public class AxesTabPanel extends JPanel {
 		_params.setLogZ(_logZ.isSelected());
 		_params.setShowEmptyBins(_showEmptyBins.isSelected());
 		_params.setEqualScale(_equalScale.isSelected());
+		_params.setRoundTicks(_roundTicks.isSelected());
 		_params.setFieldSmooth(_smooth.isSelected());
 
 		_params.includeXZero(_includeXZero.isSelected());

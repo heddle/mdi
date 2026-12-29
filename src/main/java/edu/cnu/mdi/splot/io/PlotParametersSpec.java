@@ -50,6 +50,9 @@ public final class PlotParametersSpec {
     /** False in files saved before this was added. */
     public boolean equalScale;
 
+    /** False in files saved before this was added. */
+    public boolean roundTicks;
+
     // Scalar field knobs
     /** Null when the data decide. */
     public Double zMin;
