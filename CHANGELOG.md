@@ -13,6 +13,8 @@ git tags.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `PlotParameters.setRoundTicks(true)` puts the ticks of linear sPlot axes at round
